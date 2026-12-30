@@ -37,7 +37,7 @@ import java.util.Optional;
 
 public record LitematicaSchematic(Map<String, SubRegion> subRegions, SchematicMetadata metadata) {
 
-    public static final int MINECRAFT_DATA_VERSION = SharedConstants.getProtocolVersion();
+    public static final int MINECRAFT_DATA_VERSION = SharedConstants.getCurrentVersion().dataVersion().version();
     public static final int SCHEMATIC_VERSION = 7;
 
     @NotNull
@@ -45,7 +45,7 @@ public record LitematicaSchematic(Map<String, SubRegion> subRegions, SchematicMe
     public static LitematicaSchematic readFromNBT(@NotNull CompoundTag nbt) {
         if (nbt.contains("Version")) {
             final int version = nbt.getIntOr("Version", -1);
-            final int minecraftDataVersion = nbt.contains("MinecraftDataVersion") ? nbt.getInt("MinecraftDataVersion").orElseThrow() : SharedConstants.getProtocolVersion();
+            final int minecraftDataVersion = nbt.contains("MinecraftDataVersion") ? nbt.getInt("MinecraftDataVersion").orElseThrow() : SharedConstants.getCurrentVersion().dataVersion().version();
 
             if (version >= 1 && version <= SCHEMATIC_VERSION) {
                 SchematicMetadata metadata = SchematicMetadata.readFromNBT(nbt.getCompoundOrEmpty("Metadata"), version, minecraftDataVersion, FileType.LITEMATICA_SCHEMATIC);
@@ -101,7 +101,7 @@ public record LitematicaSchematic(Map<String, SubRegion> subRegions, SchematicMe
         public static SubRegion readFromNBT(@NotNull CompoundTag regionTag, int version, int minecraftDataVersion) {
             BlockPos position = NbtUtils.readBlockPos(regionTag.getCompoundOrEmpty("Position"));
             BlockPos size = NbtUtils.readBlockPos(regionTag.getCompoundOrEmpty("Size"));
-            if (position == null || size == null) {
+            if (position == null || size == null || size.getX() == 0 || size.getY() == 0 || size.getZ() == 0) {
                 throw new IllegalArgumentException("Invalid region");
             }
 

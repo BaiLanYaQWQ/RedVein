@@ -3,13 +3,11 @@ package org.leavesmc.leaves.protocol.servux.litematics.placement;
 import com.google.common.collect.ImmutableMap;
 import net.minecraft.core.BlockBox;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.leavesmc.leaves.protocol.servux.ServuxProtocol;
 import org.leavesmc.leaves.protocol.servux.litematics.LitematicaSchematic;
@@ -21,16 +19,19 @@ import org.leavesmc.leaves.protocol.servux.litematics.utils.ReplaceBehavior;
 import org.leavesmc.leaves.protocol.servux.litematics.utils.SchematicPlacingUtils;
 
 import javax.annotation.Nullable;
-import java.util.HashMap;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
 
 public class SchematicPlacement {
 
-    private final Map<String, SubRegionPlacement> relativeSubRegionPlacements = new HashMap<>();
+    private static final int MAX_SECTIONS = 65_536;
+    private final Map<String, SubRegionPlacement> relativeSubRegionPlacements = new LinkedHashMap<>();
+    private final Map<ChunkPos, Set<String>> regionsByChunk = new LinkedHashMap<>();
+    private Map<String, Box> enabledBoxes;
     private final LitematicaSchematic schematic;
     private final BlockPos origin;
     private final String name;
@@ -49,6 +50,7 @@ public class SchematicPlacement {
             NbtUtils.readBlockPosFromArrayTag(tags, "Origin"),
             tags.getStringOr("Name", "")
         );
+        if (placement.origin == null) throw new IllegalArgumentException("Missing schematic origin");
         placement.mirror = Mirror.values()[tags.getIntOr("Mirror", 0)];
         placement.rotation = Rotation.values()[tags.getIntOr("Rotation", 0)];
         for (String name : tags.getCompoundOrEmpty("SubRegions").keySet()) {
@@ -61,8 +63,12 @@ public class SchematicPlacement {
                 compound.getBooleanOr("Enabled", true),
                 compound.getBooleanOr("IgnoreEntities", false)
             );
+            if (sub.enabled() && (sub.pos() == null || placement.schematic.getSubRegion(name).blockContainers() == null)) {
+                throw new IllegalArgumentException("Incomplete schematic region " + name);
+            }
             placement.relativeSubRegionPlacements.put(name, sub);
         }
+        placement.indexRegions();
         return placement;
     }
 
@@ -188,100 +194,51 @@ public class SchematicPlacement {
         return builder.build();
     }
 
-    public Set<String> getRegionsTouchingChunk(int chunkX, int chunkZ) {
-        ImmutableMap<String, Box> map = this.getSubRegionBoxes(SubRegionPlacement.RequiredEnabled.PLACEMENT_ENABLED);
-        final int chunkXMin = chunkX << 4;
-        final int chunkZMin = chunkZ << 4;
-        final int chunkXMax = chunkXMin + 15;
-        final int chunkZMax = chunkZMin + 15;
-        Set<String> set = new HashSet<>();
-
-        for (Map.Entry<String, Box> entry : map.entrySet()) {
-            Box box = entry.getValue();
-            BlockPos boxPos1 = box.pos1();
-            BlockPos boxPos2 = box.pos2();
-            if (boxPos1 == null || boxPos2 == null) {
-                continue;
-            }
-
-            int x1 = boxPos1.getX();
-            int x2 = boxPos2.getX();
-            int z1 = boxPos1.getZ();
-            int z2 = boxPos2.getZ();
-            final int boxXMin = Math.min(x1, x2);
-            final int boxZMin = Math.min(z1, z2);
-            final int boxXMax = Math.max(x1, x2);
-            final int boxZMax = Math.max(z1, z2);
-
-            boolean notOverlapping = boxXMin > chunkXMax || boxZMin > chunkZMax || boxXMax < chunkXMin || boxZMax < chunkZMin;
-
-            if (!notOverlapping) {
-                set.add(entry.getKey());
-            }
+    // Index only enabled subregions. Two distant boxes must not force a scan of every chunk between them.
+    private void indexRegions() {
+        enabledBoxes = getSubRegionBoxes(SubRegionPlacement.RequiredEnabled.PLACEMENT_ENABLED);
+        long remaining = MAX_SECTIONS;
+        for (Box region : enabledBoxes.values()) {
+            BlockBox box = region.toVanilla();
+            if (box == null) throw new IllegalArgumentException("Missing subregion bounds");
+            ChunkPos min = ChunkPos.containing(box.min());
+            ChunkPos max = ChunkPos.containing(box.max());
+            long height = (long) (box.max().getY() >> 4) - (box.min().getY() >> 4) + 1;
+            long area = (long) (max.x() - min.x() + 1) * (max.z() - min.z() + 1);
+            if (area > remaining / height) throw new IllegalArgumentException("Schematic exceeds the section limit");
+            remaining -= area * height;
+            streamChunkPos(box).forEach(chunk ->
+                regionsByChunk.computeIfAbsent(chunk, key -> new LinkedHashSet<>()).add(region.name()));
         }
+        if (regionsByChunk.isEmpty()) throw new IllegalArgumentException("No enabled schematic regions");
+    }
 
-        return set;
+    public Set<String> getRegionsTouchingChunk(int chunkX, int chunkZ) {
+        return regionsByChunk.getOrDefault(new ChunkPos(chunkX, chunkZ), Set.of());
     }
 
     @Nullable
     public IntBoundingBox getBoxWithinChunkForRegion(String regionName, int chunkX, int chunkZ) {
-        Box box = this.getSubRegionBoxFor(regionName, SubRegionPlacement.RequiredEnabled.PLACEMENT_ENABLED).get(regionName);
+        Box box = enabledBoxes.get(regionName);
         return box != null ? getBoundsWithinChunkForBox(box, chunkX, chunkZ) : null;
     }
 
-    private Box getEnclosingBox() {
-        ImmutableMap<String, Box> boxes = this.getSubRegionBoxes(SubRegionPlacement.RequiredEnabled.ANY);
-        BlockPos pos1 = null;
-        BlockPos pos2 = null;
-
-        for (Box box : boxes.values()) {
-            BlockPos tmp;
-            BlockPos boxPos1 = box.pos1();
-            BlockPos boxPos2 = box.pos2();
-            if (boxPos1 == null || boxPos2 == null) {
-                continue;
-            }
-            tmp = PositionUtils.getMinCorner(boxPos1, boxPos2);
-
-            if (pos1 == null) {
-                pos1 = tmp;
-            } else if (tmp.getX() < pos1.getX() || tmp.getY() < pos1.getY() || tmp.getZ() < pos1.getZ()) {
-                pos1 = PositionUtils.getMinCorner(tmp, pos1);
-            }
-
-            tmp = PositionUtils.getMaxCorner(boxPos1, boxPos2);
-
-            if (pos2 == null) {
-                pos2 = tmp;
-            } else if (tmp.getX() > pos2.getX() || tmp.getY() > pos2.getY() || tmp.getZ() > pos2.getZ()) {
-                pos2 = PositionUtils.getMaxCorner(tmp, pos2);
-            }
-        }
-
-        if (pos1 != null) {
-            return new Box(pos1, pos2, "Enclosing Box (Servux)");
-        }
-
-        return null;
+    public Stream<ChunkPos> streamChunkPos(@NotNull BlockBox box) {
+        return ChunkPos.rangeClosed(ChunkPos.containing(box.min()), ChunkPos.containing(box.max()));
     }
 
-    public Stream<ChunkPos> streamChunkPos(@NotNull BlockBox box) {
-        AABB aabb = box.aabb();
-        int i = SectionPos.blockToSectionCoord(aabb.minX);
-        int j = SectionPos.blockToSectionCoord(aabb.minZ);
-        int k = SectionPos.blockToSectionCoord(aabb.maxX);
-        int l = SectionPos.blockToSectionCoord(aabb.maxZ);
-        return ChunkPos.rangeClosed(new ChunkPos(i, j), new ChunkPos(k, l));
+    public List<ChunkPos> chunks(ServerLevel world) {
+        for (Box box : enabledBoxes.values()) {
+            if (!world.isInWorldBounds(box.pos1()) || !world.isInWorldBounds(box.pos2())) {
+                throw new IllegalArgumentException("Schematic outside the world build range");
+            }
+        }
+        return List.copyOf(regionsByChunk.keySet());
     }
 
     public void pasteTo(ServerLevel serverWorld, ReplaceBehavior replaceBehavior) {
-        Box enclosingBox = this.getEnclosingBox();
-        if (enclosingBox == null || enclosingBox.pos1() == null || enclosingBox.pos2() == null) {
-            ServuxProtocol.LOGGER.error("receiver a null enclosing box");
-            return;
+        for (ChunkPos chunk : chunks(serverWorld)) {
+            SchematicPlacingUtils.placeToWorldWithinChunk(serverWorld, chunk, this, replaceBehavior, false);
         }
-        streamChunkPos(Objects.requireNonNull(enclosingBox.toVanilla())).forEach(chunkPos ->
-            SchematicPlacingUtils.placeToWorldWithinChunk(serverWorld, chunkPos, this, replaceBehavior, false)
-        );
     }
 }

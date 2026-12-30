@@ -26,7 +26,8 @@ def fixture():
     if (sys.argv[2:] not in ([], ['disabled'], ['village']) or not __debug__ or not 1024 < port < 65536 or port in (25565, 25566)
             or (world / 'servux-test-only').read_text().strip() != 'disposable'
             or not {'server-ip=127.0.0.1', f'server-port={port}', 'online-mode=false', 'white-list=true'} <= set(props)
-            or ops.get('CarpetTester') != 4 or 'CarpetGuest' in ops or 'CarpetGuest' not in guests):
+            or ops.get('CarpetTester') != 4 or ops.get('UpdateTester') != 4
+            or 'CarpetGuest' in ops or 'CarpetGuest' not in guests):
         raise SystemExit('use a disposable Servux verification world on the chosen loopback port')
 
 
@@ -62,24 +63,30 @@ def decompress(data):
     return read_tag(tag[:1] + tag[3:])
 
 
-def schematic(x, version):
+def schematic(x, version, *, width=1, z=8, rotation=0, interval=1, replace="none", tile=False, block="minecraft:oak_log", airless=False):
     if version == 1:
         air = compound(Name='minecraft:air')
         log = compound(Name='minecraft:oak_log', Properties=compound(axis='x'))
     else:
         air = compound(id='minecraft:air')
-        log = compound(id='minecraft:oak_log', properties=compound(axis='x'))
+        log = compound(id=block, properties=compound(axis='x'))
 
-    # One block at palette index 1. A one-cell Litematica region still uses a
-    # minimum of two bits and one packed long. Placement positions are int arrays.
+    # Two bits per entry, palette index 1. A width above 32 deliberately mismatches this one long.
+    tiles = {}
+    if tile:
+        log = compound(id='minecraft:barrel', properties=compound(facing='north'))
+        item = compound(id='minecraft:gold_ingot', count=7, Slot=b'\x01\x00')
+        data = compound(id='minecraft:barrel', x=0, y=0, z=0,
+                        Items=b'\x09\x0a' + struct.pack('>i', 1) + item[1:])
+        tiles['TileEntities'] = b'\x09\x0a' + struct.pack('>i', 1) + data[1:]
     region = compound(
-        Position=compound(x=0, y=0, z=0), Size=compound(x=1, y=1, z=1),
-        BlockStatePalette=b'\x09\x0a' + struct.pack('>i', 2) + air[1:] + log[1:],
-        BlockStates=b'\x0c' + struct.pack('>iq', 1, 1),
+        Position=compound(x=0, y=0, z=0), Size=compound(x=width, y=1, z=1),
+        BlockStatePalette=b'\x09\x0a' + struct.pack('>i', 1 if airless else 2) + (b'' if airless else air[1:]) + log[1:],
+        BlockStates=b'\x0c' + struct.pack('>iq', 1, 0 if airless else sum(1 << (2 * i) for i in range(min(32, width)))), **tiles,
     )
     return compound(
-        Task='LitematicaPaste', Name='ServuxWire',
-        Origin=b'\x0b' + struct.pack('>iiii', 3, x, 100, 8),
+        Task='LitematicaPaste', Name='ServuxWire', Rotation=rotation, Interval=interval, ReplaceMode=replace,
+        Origin=b'\x0b' + struct.pack('>iiii', 3, x, 100, z),
         SubRegions=compound(probe=compound(Name='probe', Pos=b'\x0b' + struct.pack('>iiii', 3, 0, 0, 0))),
         Schematics=compound(Version=7, Regions=compound(probe=region)),
     )
@@ -91,6 +98,8 @@ class Client:
         self.ids = self.mc['ids']
         self.messages = []
         self.channels = set()
+        self.progress = []
+        self.overlays = []
 
     def close(self):
         close(self.mc)
@@ -107,6 +116,9 @@ class Client:
                 raise AssertionError(raw[:300])
             if kind == self.ids['CLIENTBOUND_SYSTEM_CHAT']:
                 self.messages.append(raw)
+            if kind == self.ids.get('CLIENTBOUND_SET_ACTION_BAR_TEXT') or (
+                    kind == self.ids['CLIENTBOUND_SYSTEM_CHAT'] and raw.endswith(b'\x01')):
+                self.overlays.append(raw)
             if kind == self.ids['CLIENTBOUND_CUSTOM_PAYLOAD']:
                 stream = io.BytesIO(raw)
                 channel = stream.read(self.mc['read'](stream)).decode()
@@ -114,6 +126,8 @@ class Client:
                     kind = (channel, self.mc['read'](stream))
                     raw = stream.read()
                     self.channels.add(channel)
+                    if kind == ('servux:litematics', 16):
+                        self.progress.append(decompress(raw))
             if test(kind, raw):
                 return raw
         raise AssertionError((label, self.messages[-3:]))
@@ -169,13 +183,25 @@ class Client:
         assert len(body) == length, (length, len(body))
         return bytes(body)
 
-    def paste(self, x, version):
-        tag = schematic(x, version)
+    def paste(self, x, version, *, partial=False, **placement):
+        self.progress.clear()
+        self.overlays.clear()
+        tag = schematic(x, version, **placement)
         # v1 has a transaction ID and network NBT. v2 uses length-prefixed gzip NBT.
         body = self.mc['vi'](1) + tag if version == 1 else compressed(tag)
         split = len(body) // 2
         self.send('litematics', 13, self.mc['vi'](len(body)) + body[:split])
-        self.send('litematics', 13, body[split:])
+        if not partial:
+            self.send('litematics', 13, body[split:])
+
+    def completed(self, chunks):
+        if not self.progress or not self.progress[-1]['InfoHudComplete']:
+            self.wait(lambda k, data: bool(self.progress and self.progress[-1]['InfoHudComplete']), 'paste completion')
+        if chunks:
+            assert len(self.progress) >= 2 and not self.progress[0]['InfoHudComplete'], self.progress
+            row, = self.progress[0]['InfoHudSync']
+            assert row['Type'] == 'REMAINING_CHUNKS' and row['Data'][0]['rc'] == chunks, row
+        assert sum(msg['InfoHudComplete'] for msg in self.progress) == 1, self.progress
 
 
 def handshake(op, version):
@@ -264,6 +290,82 @@ def village(op):
         print(f"PASS structure v{version}, {len(start['Children'])} real village pieces, seed explicitly enabled")
 
 
+def placements(op):
+    op.metadata('litematics', 2, 'litematic_data')
+    op.mc['send'](op.ids['SERVERBOUND_CLIENT_INFORMATION'], op.mc['client_info']('zh_cn'))
+    op.command('fill 12 100 8 15 100 16 air')
+    op.paste(12, 2, width=2, z=15, rotation=1)
+    op.completed(2)
+    op.require('block 12 100 15 oak_log[axis=z]')
+    op.require('block 12 100 16 oak_log[axis=z]')
+    assert any('已粘贴投影'.encode() in raw for raw in op.overlays), op.overlays
+    print('PASS cross-chunk rotation, two actual axis=z blocks, v2 progress, completion and Chinese action bar')
+    for x, cancel in ((13, True), (14, False)):
+        op.paste(x, 2, width=2, z=15, rotation=1, interval=20)
+        op.require(f'block {x} 100 15 oak_log[axis=z]', timeout=5)
+        if cancel:
+            op.send('litematics', 17, compressed(compound(Task='LitematicaPaste')))
+        else:
+            op.command('gamemode survival @s')
+        op.completed(2)
+        op.require(f'block {x} 100 16 air')
+        op.command('gamemode creative @s')
+        assert any('粘贴已停止'.encode() in raw for raw in op.overlays), op.overlays
+    print('PASS cancel and game mode change retain first chunk and prevent second chunk')
+    op.paste(12, 2, partial=True)
+    op.send('litematics', 8, compressed(compound()))
+    op.paste(12, 2)
+    op.require('block 12 100 8 air')
+    op.metadata('litematics', 2, 'litematic_data')
+    op.paste(12, 2, width=33)
+    op.completed(0)
+    op.require('block 12 100 8 air')
+    assert any('无法读取投影'.encode() in raw for raw in op.overlays), op.overlays
+    op.paste(12, 2)
+    op.completed(1)
+    op.require('block 12 100 8 oak_log[axis=x]')
+    op.paste(12, 2, tile=True)
+    op.completed(1)
+    op.require('block 12 100 8 oak_log[axis=x]')
+    op.paste(12, 2, replace='all', tile=True, rotation=1)
+    op.completed(1)
+    op.require('block 12 100 8 barrel[facing=east]')
+    pos = struct.pack('>Q', (12 << 38) | (8 << 12) | 100)
+    op.send('litematics', 3, pos)
+    reply = op.wait(lambda k, raw: k == ('servux:litematics', 5), 'pasted barrel')
+    assert reply[:8] == pos, reply
+    check_barrel(decompress(reply[8:]))
+    print('PASS unregister clears pending upload, mismatched data refused, next upload recovered, replace modes and tile NBT')
+    op.paste(12, 2, replace='all', block='absent:missing_from_registry')
+    op.completed(0)
+    op.require('block 12 100 8 barrel[facing=east]')
+    op.send('litematics', 3, pos)
+    reply = op.wait(lambda k, raw: k == ('servux:litematics', 5), 'unchanged barrel')
+    check_barrel(decompress(reply[8:]))
+    op.paste(13, 2, airless=True)
+    op.completed(1)
+    op.require('block 13 100 8 oak_log[axis=x]')
+    print('PASS unknown palette entries do not clear existing blocks or items, all-solid palette starts at index zero')
+
+    with closing(Client('UpdateTester')) as helper:
+        helper.command('gamemode creative @s')
+        helper.command('tp @s 8 -60 8')
+        helper.metadata('litematics', 2, 'litematic_data')
+        helper.paste(15, 2, width=2, z=15, rotation=1, interval=20)
+        op.require('block 15 100 15 oak_log[axis=z]', timeout=4)
+        op.command('deop UpdateTester')
+        helper.completed(2)
+        op.require('block 15 100 16 air')
+        op.command('op UpdateTester')
+        helper.metadata('litematics', 2, 'litematic_data')
+        helper.paste(16, 2, width=2, z=15, rotation=1, interval=20)
+        op.require('block 16 100 15 oak_log[axis=z]', timeout=4)
+    # The player has disconnected with one chunk outstanding. Wait past the scheduled tick.
+    time.sleep(1.3)
+    op.require('block 16 100 16 air')
+    print('PASS permission revocation and disconnect cancel any remaining chunk writes')
+
+
 def exercise(op, guest):
     # The command marker drains unsolicited join metadata before each request.
     op.command('tp @a 8 -60 8')
@@ -302,6 +404,8 @@ def exercise(op, guest):
         assert 'servux:litematics' not in guest.channels, 'guest received litematics data'
         op.require('block 11 100 8 air')
         print(f'PASS two-fragment LitematicaPaste v{version}, OP placed oak_log[axis=x] at {x} 100 8, creative guest and survival OP blocked')
+
+    placements(op)
 
 
 if __name__ == '__main__':

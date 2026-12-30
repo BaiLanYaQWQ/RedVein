@@ -1,7 +1,6 @@
 package org.leavesmc.leaves.protocol.servux.litematics;
 
 import io.netty.buffer.Unpooled;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -32,9 +31,7 @@ import org.leavesmc.leaves.protocol.core.ProtocolUtils;
 import org.leavesmc.leaves.protocol.servux.PacketSplitter;
 import org.leavesmc.leaves.protocol.servux.ServuxDataByteBuf;
 import org.leavesmc.leaves.protocol.servux.ServuxProtocol;
-import org.leavesmc.leaves.protocol.servux.litematics.placement.SchematicPlacement;
 import org.leavesmc.leaves.protocol.servux.litematics.utils.NbtUtils;
-import org.leavesmc.leaves.protocol.servux.litematics.utils.ReplaceBehavior;
 import org.leavesmc.leaves.util.TagUtil;
 
 import java.util.HashMap;
@@ -64,7 +61,7 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
     }
 
     public static boolean hasPermission(ServerPlayer player) {
-        return player.getBukkitEntity().hasPermission("leaves.protocol.litematics");
+        return LeavesConfig.protocol.servux.litematics.enable && player.getBukkitEntity().hasPermission("leaves.protocol.litematics");
     }
 
     public static void sendMetaData(ServerPlayer player) {
@@ -94,11 +91,16 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
 
     @ProtocolHandler.PlayerLeave
     public static void onPlayerLeave(ServerPlayer player) {
-        versions.remove(player.connection);
         discardUpload(player);
+        versions.remove(player.connection);
     }
 
     public static void discardUpload(ServerPlayer player) {
+        ServuxPasteTask.stop(player);
+        discardFragments(player);
+    }
+
+    private static void discardFragments(ServerPlayer player) {
         synchronized (playerSession) {
             Long key = playerSession.remove(player.getUUID());
             if (key != null) PacketSplitter.discard(key);
@@ -139,16 +141,19 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
     public static void onPacketReceive(ServerPlayer player, ServuxLitematicaPayload payload) {
         MinecraftServer.getServer().execute(() -> {
             if (player.hasDisconnected() || player.connection.player != player || player.isRemoved()) return;
-            if (!LeavesConfig.protocol.servux.litematics.enable || !hasPermission(player)) {
+            if (!hasPermission(player)) {
                 onPlayerLeave(player);
                 return;
             }
             try {
                 handlePacket(player, payload);
             } catch (RuntimeException ex) {
-                discardUpload(player);
+                discardFragments(player);
+                if (payload.packetType == ServuxLitematicaPayloadType.PACKET_C2S_NBT_RESPONSE_DATA) {
+                    sendPasteStatus(player, "", 0, null);
+                    ServuxPasteTask.message(player, "invalid", NamedTextColor.RED);
+                }
                 ServuxProtocol.LOGGER.warn("Invalid Servux litematics request from {}: {}", player.getScoreboardName(), ex.toString());
-                player.getBukkitEntity().sendActionBar(Component.text("Invalid Litematica data", NamedTextColor.RED));
             }
         });
     }
@@ -167,13 +172,15 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
         if (version == null) return;
         switch (payload.packetType) {
             case PACKET_C2S_UNREGISTER_REPLY -> onPlayerLeave(player);
+            case PACKET_C2S_TASK_CANCEL -> discardUpload(player);
             case PACKET_C2S_BLOCK_ENTITY_REQUEST -> onBlockEntityRequest(player, payload.getPos());
             case PACKET_C2S_ENTITY_REQUEST -> onEntityRequest(player, payload.getEntityId());
             case PACKET_C2S_BULK_ENTITY_NBT_REQUEST -> onBulkEntityRequest(player, payload.getChunkPos(), payload.getCompound());
             case PACKET_C2S_NBT_RESPONSE_DATA -> {
                 if (!player.isCreative()) {
                     discardUpload(player);
-                    player.getBukkitEntity().sendActionBar(Component.text("Creative Mode is required for the Litematic paste operation", NamedTextColor.RED));
+                    sendPasteStatus(player, "", 0, null);
+                    ServuxPasteTask.message(player, "creative", NamedTextColor.RED);
                     return;
                 }
                 FriendlyByteBuf fullPacket = readUpload(player, payload.getBuffer());
@@ -280,33 +287,37 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
     }
 
     public static void handleClientPasteRequest(ServerPlayer player, @NotNull CompoundTag tags) {
-        if (!hasPermission(player)) {
-            player.getBukkitEntity().sendActionBar(Component.text("Insufficient Permissions for the Litematic paste operation", NamedTextColor.RED));
-            return;
-        }
+        if (!hasPermission(player)) return;
         if (!player.isCreative()) {
-            player.getBukkitEntity().sendActionBar(Component.text("Creative Mode is required for the Litematic paste operation", NamedTextColor.RED));
+            ServuxPasteTask.message(player, "creative", NamedTextColor.RED);
             return;
         }
-
-        if (tags.getStringOr("Task", "").equals("LitematicaPaste")) {
-            ServuxProtocol.LOGGER.debug("litematic_data: Servux Paste request from player {}", player.getName().getString());
-            ServerLevel serverLevel = player.level();
-            long timeStart = System.currentTimeMillis();
-            SchematicPlacement placement = SchematicPlacement.createFromNbt(tags);
-            ReplaceBehavior replaceMode = ReplaceBehavior.fromStringStatic(tags.getStringOr("ReplaceMode", ReplaceBehavior.NONE.name()));
-            placement.pasteTo(serverLevel, replaceMode);
-            long timeElapsed = System.currentTimeMillis() - timeStart;
-            player.getBukkitEntity().sendActionBar(
-                Component.text("Pasted ")
-                    .append(Component.text(placement.getName(), NamedTextColor.AQUA))
-                    .append(Component.text(" to world "))
-                    .append(Component.text(serverLevel.serverLevelData.getLevelName(), NamedTextColor.LIGHT_PURPLE))
-                    .append(Component.text(" in "))
-                    .append(Component.text(timeElapsed, NamedTextColor.GREEN))
-                    .append(Component.text("ms"))
-            );
+        if ("LitematicaPaste".equals(tags.getStringOr("Task", ""))) {
+            ServuxPasteTask.start(player, tags);
         }
+    }
+
+    // Litematica opens InfoHudSync before sending a v2 paste. Always close it on completion or cancellation.
+    static void sendPasteStatus(ServerPlayer player, String name, int remaining, ChunkPos next) {
+        if (versions.getOrDefault(player.connection, 0) < 2 || !LeavesConfig.protocol.servux.litematics.enable) return;
+        ServuxLitematicaPayload status = new ServuxLitematicaPayload(ServuxLitematicaPayloadType.PACKET_S2C_TASK_STATUS_SYNC);
+        status.nbt.putBoolean("InfoHudComplete", remaining == 0);
+        if (next != null) {
+            CompoundTag entry = new CompoundTag();
+            entry.putString("n", name);
+            entry.putInt("rc", remaining);
+            entry.putInt("cx", next.x());
+            entry.putInt("cz", next.z());
+            ListTag chunks = new ListTag();
+            chunks.add(entry);
+            CompoundTag info = new CompoundTag();
+            info.putString("Type", "REMAINING_CHUNKS");
+            info.put("Data", chunks);
+            ListTag rows = new ListTag();
+            rows.add(info);
+            status.nbt.put("InfoHudSync", rows);
+        }
+        encodeServerData(player, status);
     }
 
     @Override
@@ -330,6 +341,7 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
         PACKET_C2S_NBT_RESPONSE_START(12),
         PACKET_C2S_NBT_RESPONSE_DATA(13),
         PACKET_C2S_TASK_REQUEST(14),
+        PACKET_S2C_TASK_STATUS_SYNC(16),
         PACKET_C2S_TASK_CANCEL(17);
 
         public final int type;
@@ -380,6 +392,7 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
                     }
                     case PACKET_S2C_NBT_RESPONSE_DATA, PACKET_C2S_NBT_RESPONSE_DATA -> buf.writeBytes(payload.buffer, payload.buffer.readerIndex(), payload.buffer.readableBytes());
                     case PACKET_C2S_METADATA_REQUEST, PACKET_S2C_METADATA -> buf.writeNbt(payload.nbt);
+                    case PACKET_S2C_TASK_STATUS_SYNC -> payload.writeData(buf);
                     default -> ServuxProtocol.LOGGER.error("ServuxLitematicaPacket#toPacket: Unknown packet type!");
                 }
             },

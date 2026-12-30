@@ -57,6 +57,10 @@ public final class CarpetTranslations {
             String server = LeavesConfig.mics.serverLang;
             return LANGUAGES.containsKey(server) ? server : ENGLISH;
         }
+        return clientLanguage(player);
+    }
+
+    private static String clientLanguage(Player player) {
         Locale locale = player.locale();
         // Minecraft also offers regional variants without a dedicated Carpet pack.
         return switch (locale.getLanguage()) {
@@ -69,6 +73,12 @@ public final class CarpetTranslations {
             case "pt" -> "pt_br";
             default -> ENGLISH;
         };
+    }
+
+    /** Servux is independent of Carpet. With Carpet disabled, use the Minecraft client locale. */
+    public static String servux(Player player, String key, Object... args) {
+        var dictionary = LeavesConfig.protocol.leavesCarpetSupport ? forSender(player) : LANGUAGES.get(clientLanguage(player));
+        return dictionary.tr("servux.paste." + key, args);
     }
 
     public static String respawnExplosionDisabled(CommandSender sender) {

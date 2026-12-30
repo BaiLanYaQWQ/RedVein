@@ -30,10 +30,18 @@ public class LitematicaBlockStateContainer {
         this.size = new Vec3i(this.sizeX, this.sizeY, this.sizeZ);
 
         this.setBits(bits, backingLongArray);
+        if (backingLongArray == null) this.palette.idFor(AIR_BLOCK_STATE);
     }
 
     public static LitematicaBlockStateContainer createFrom(ListTag palette, long[] blockStates, BlockPos size) {
+        if (palette.isEmpty() || size.getX() <= 0 || size.getY() <= 0 || size.getZ() <= 0) {
+            throw new IllegalArgumentException("Invalid schematic size or palette");
+        }
         int bits = Math.max(2, Integer.SIZE - Integer.numberOfLeadingZeros(palette.size() - 1));
+        long volume = Math.multiplyExact((long) size.getX() * size.getY(), size.getZ());
+        if (volume > Integer.MAX_VALUE || (volume * bits + 63) / 64 != blockStates.length) {
+            throw new IllegalArgumentException("BlockStates does not match the schematic dimensions");
+        }
         LitematicaBlockStateContainer container = new LitematicaBlockStateContainer(size.getX(), size.getY(), size.getZ(), bits, blockStates);
         container.palette.readFromNBT(palette);
         return container;
@@ -49,7 +57,8 @@ public class LitematicaBlockStateContainer {
 
     public BlockState get(int x, int y, int z) {
         BlockState state = this.palette.getBlockState(this.storage.getAt(this.getIndex(x, y, z)));
-        return state == null ? AIR_BLOCK_STATE : state;
+        if (state == null) throw new IllegalArgumentException("Unknown schematic palette index");
+        return state;
     }
 
     protected int getIndex(int x, int y, int z) {
@@ -66,8 +75,6 @@ public class LitematicaBlockStateContainer {
             } else {
                 this.palette = new LitematicaBlockStatePaletteHashMap(this.bits, this);
             }
-
-            this.palette.idFor(AIR_BLOCK_STATE);
 
             if (backingLongArray != null) {
                 this.storage = new LitematicaBitArray(this.bits, this.totalVolume, backingLongArray);

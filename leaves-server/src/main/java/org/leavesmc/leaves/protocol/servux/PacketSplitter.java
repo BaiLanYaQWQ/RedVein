@@ -2,11 +2,12 @@ package org.leavesmc.leaves.protocol.servux;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.VarInt;
 import net.minecraft.server.level.ServerPlayer;
 
 import javax.annotation.Nullable;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 // Powered by Servux(https://github.com/sakura-ryoko/servux)
 
@@ -35,27 +36,22 @@ public class PacketSplitter {
     }
 
     private static boolean send(IPacketSplitterHandler handler, FriendlyByteBuf packet, ServerPlayer player, int payloadLimit) {
-        int len = packet.writerIndex();
-
-        packet.resetReaderIndex();
-
-        for (int offset = 0; offset < len; offset += payloadLimit) {
-            int thisLen = Math.min(len - offset, payloadLimit);
-            FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer(thisLen));
-
-            buf.resetWriterIndex();
-
-            if (offset == 0) {
-                buf.writeVarInt(len);
+        try {
+            int len = packet.writerIndex();
+            for (int offset = 0; offset < len; offset += payloadLimit) {
+                int size = Math.min(len - offset, payloadLimit);
+                int header = offset == 0 ? VarInt.getByteSize(len) : 0;
+                // Encoding can run later on Netty. Give each payload an independent heap array.
+                FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.wrappedBuffer(new byte[header + size]));
+                buf.clear();
+                if (offset == 0) buf.writeVarInt(len);
+                buf.writeBytes(packet, offset, size);
+                handler.encode(player, buf);
             }
-
-            buf.writeBytes(packet, thisLen);
-            handler.encode(player, buf);
+            return true;
+        } finally {
+            packet.release();
         }
-
-        packet.release();
-
-        return true;
     }
 
     public static void discard(long key) {

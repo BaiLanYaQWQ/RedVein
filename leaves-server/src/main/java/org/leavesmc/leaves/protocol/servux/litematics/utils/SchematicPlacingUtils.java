@@ -70,7 +70,7 @@ public class SchematicPlacingUtils {
 
             if (!placeBlocksWithinChunk(world, chunkPos, regionName, container, blockEntityMap,
                 origin, schematicPlacement, placement, scheduledBlockTicks, scheduledFluidTicks, replace, notifyNeighbors)) {
-                ServuxProtocol.LOGGER.warn("Invalid/missing schematic data in schematic '{}' for sub-region '{}'", schematic.metadata().name(), regionName);
+                throw new IllegalArgumentException("Missing placement bounds for schematic subregion " + regionName);
             }
 
             List<LitematicaSchematic.EntityInfo> entityList = subRegion.entities();
