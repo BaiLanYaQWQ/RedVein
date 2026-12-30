@@ -5,7 +5,7 @@
  import io.papermc.paperweight.attribute.DevBundleOutput
  import io.papermc.paperweight.util.*
  import java.time.Instant
-@@ -7,35 +_,43 @@
+@@ -7,35 +_,44 @@
      `java-library`
      `maven-publish`
      idea
@@ -27,6 +27,7 @@
  paperweight {
 -    minecraftVersion = providers.gradleProperty("mcVersion")
 +    minecraftVersion = rootProject.providers.gradleProperty("mcVersion") // Leaves - build change
++    bundlerJarName.set("redvein") // RedVein - keep the launcher and installed core consistent
      gitFilePatches = false
  
 +    // Leaves start - build change
