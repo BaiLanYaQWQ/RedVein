@@ -3,7 +3,7 @@ package org.leavesmc.leaves.carpet;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
@@ -22,20 +22,27 @@ import net.minecraft.world.inventory.DispenserMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import org.leavesmc.leaves.bot.ServerBot;
-import org.leavesmc.leaves.bot.agent.actions.AbstractBotAction;
-import org.leavesmc.leaves.bot.agent.actions.ServerAttackAction;
-import org.leavesmc.leaves.bot.agent.actions.ServerUseItemAutoAction;
+import org.leavesmc.leaves.carpet.config.modules.FakePlayerCompatConfig;
 import org.leavesmc.leaves.carpet.config.modules.GeneralCompatConfig;
 import org.leavesmc.leaves.event.bot.BotInventoryOpenEvent;
 
-import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.List;
+import java.util.stream.IntStream;
 
 /** Org inventory commands and direct interactions. All transfers run on the Leaves server thread. */
 public final class CarpetFakeMenus {
     private CarpetFakeMenus() {}
+
+    // Keep the permission used to open each menu. Toggling a different rule must not
+    // keep an existing menu usable after the original access was revoked.
+    private enum Access { COMMAND, INTERACTION, EMPTY_HAND }
+    private enum Layout { INVENTORY, GCA, ENDER, ENDER_PANEL, VILLAGER }
+
+    public static InteractionResult openFakeInventory(ServerPlayer viewer, ServerBot target) {
+        if (!viewer.getMainHandItem().isEmpty()) return InteractionResult.PASS;
+        return open(viewer, target, false, Access.EMPTY_HAND) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+    }
 
     public static InteractionResult interact(ServerPlayer viewer, ServerPlayer target, InteractionHand hand) {
         if (target instanceof ServerBot shadow && shadow.isCarpetShadow()) return InteractionResult.PASS;
@@ -44,22 +51,22 @@ public final class CarpetFakeMenus {
         if ("false".equals(rule) || viewer instanceof ServerBot || viewer.isSpectator()
                 || target instanceof ServerBot bot && !bot.isCarpetBot()
                 || !(target instanceof ServerBot) && !"any_player".equals(rule)) return InteractionResult.PASS;
-        return open(viewer, target, viewer.isShiftKeyDown(), false) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+        return open(viewer, target, viewer.isShiftKeyDown(), Access.INTERACTION) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
     }
 
     static boolean command(CommandSourceStack source, String requested, boolean ender) {
         var viewer = source.getPlayer();
         if (viewer == null || viewer instanceof ServerBot || viewer.getBukkitEntity() != source.getBukkitSender()) return false;
         ServerPlayer target = source.getServer().getPlayerList().getPlayerByName(requested);
-        return target == null ? CarpetFakeOfflineInventory.open(viewer, requested, ender) : open(viewer, target, ender, true);
+        return target == null ? CarpetFakeOfflineInventory.open(viewer, requested, ender) : open(viewer, target, ender, Access.COMMAND);
     }
 
-    private static boolean allowed(ServerPlayer viewer, ServerPlayer target, boolean command) {
-        if (viewer == target || viewer.isRemoved() || viewer.isDeadOrDying() || target.isRemoved() || target.isDeadOrDying()
+    private static boolean allowed(ServerPlayer viewer, ServerPlayer target, Access access) {
+        if (viewer instanceof ServerBot || viewer == target || viewer.isRemoved() || viewer.isDeadOrDying() || target.isRemoved() || target.isDeadOrDying()
                 || viewer.hasDisconnected() || target.hasDisconnected()) return false;
         boolean admin = Commands.LEVEL_GAMEMASTERS.check(viewer.permissions());
         if (target instanceof ServerBot bot && (!bot.isCarpetBot() || bot.isCarpetShadow() || !admin && !bot.gameMode().isSurvival())) return false;
-        if (command) {
+        if (access == Access.COMMAND) {
             if (!CarpetCommandPermissions.canUse(viewer.createCommandSourceStack(), GeneralCompatConfig.playerCommandOpenPlayerInventory))
                 return false;
             if (target instanceof ServerBot bot) return admin || viewer.getUUID().equals(bot.createPlayer);
@@ -67,21 +74,32 @@ public final class CarpetFakeMenus {
             return admin && ("online_player".equals(option) || "all_player".equals(option));
         }
         if (viewer.isSpectator() || viewer.level() != target.level() || viewer.distanceToSqr(target) > 64.0) return false;
+        if (access == Access.EMPTY_HAND) return target instanceof ServerBot bot && bot.canOpenInventory();
         String rule = GeneralCompatConfig.openPlayerInventory;
         return target instanceof ServerBot ? "fake_player".equals(rule) || "any_player".equals(rule) : admin && "any_player".equals(rule);
     }
 
-    private static boolean open(ServerPlayer viewer, ServerPlayer target, boolean ender, boolean command) {
-        if (!allowed(viewer, target, command)) return false;
+    private static boolean open(ServerPlayer viewer, ServerPlayer target, boolean ender, Access access) {
+        if (!allowed(viewer, target, access)) return false;
         if (target instanceof ServerBot bot) {
+            var previous = viewer.containerMenu;
             var event = new BotInventoryOpenEvent(bot.getBukkitEntity(), viewer.getBukkitEntity());
-            if (!event.callEvent() || !allowed(viewer, target, command)) return false;
+            if (!event.callEvent() || viewer.containerMenu != previous || !allowed(viewer, target, access)) return false;
         }
-        boolean buttons = target instanceof ServerBot && GeneralCompatConfig.playerCommandOpenPlayerInventoryGcaStyle && !ender;
-        var title = target.getDisplayName().copy();
-        if (ender) title.append(" ").append(Component.translatable("container.enderchest"));
+        Layout layout;
+        if (ender) {
+            // Never hide expanded storage under virtual controls or expose them through /player ... enderChest.
+            boolean panel = target instanceof ServerBot && access == Access.INTERACTION
+                && FakePlayerCompatConfig.openFakePlayerInventory && target.getEnderChestInventory().getContainerSize() == 27;
+            layout = panel ? Layout.ENDER_PANEL : Layout.ENDER;
+        } else {
+            layout = target instanceof ServerBot && GeneralCompatConfig.playerCommandOpenPlayerInventoryGcaStyle
+                ? Layout.GCA : Layout.INVENTORY;
+        }
+        var title = layout == Layout.ENDER_PANEL ? CarpetGcaView.enderTitle(viewer, target) : CarpetGcaView.playerTitle(viewer, target);
         return viewer.openMenu(new SimpleMenuProvider((id, inv, ignored) ->
-            new PlayerMenu(id, inv, target, command, ender, buttons), title)).isPresent();
+            new PlayerMenu(id, inv, target, access, new Contents(viewer, target,
+                ender ? target.getEnderChestInventory() : target.getInventory(), layout)), title)).isPresent();
     }
 
     public static InteractionResult villager(Player viewer, Villager target) {
@@ -94,21 +112,28 @@ public final class CarpetFakeMenus {
 
     /** Each native slot is exposed once. No virtual item is a source or destination for a transfer. */
     private static final class Contents extends SimpleContainer {
-        final LivingEntity target;
         final Container backing;
-        final boolean buttons;
+        final Layout layout;
+        final CarpetGcaControls controls;
 
-        Contents(LivingEntity target, Container backing, int size, boolean buttons) {
-            super(size);
-            this.target = target;
+        Contents(Player viewer, LivingEntity target, Container backing, Layout layout) {
+            super(switch (layout) {
+                case VILLAGER -> 9;
+                case ENDER -> backing.getContainerSize();
+                default -> 54;
+            });
             this.backing = backing;
-            this.buttons = buttons;
+            this.layout = layout;
+            this.controls = layout == Layout.GCA || layout == Layout.ENDER_PANEL
+                ? new CarpetGcaControls((ServerPlayer) viewer, (ServerBot) target, layout == Layout.ENDER_PANEL) : null;
+            if (target instanceof ServerPlayer player) this.bukkitOwner = player.getBukkitEntity();
         }
 
         int nativeSlot(int slot) {
             if (slot < 0 || slot >= getContainerSize()) return -1;
-            if (!(backing instanceof Inventory)) return slot < backing.getContainerSize() ? slot : -1;
-            if (!buttons) return slot < 36 ? slot : slot < 40 ? 75 - slot : slot < 43 ? slot : -1;
+            if (layout == Layout.ENDER_PANEL) return slot < 27 ? -1 : slot - 27;
+            if (layout == Layout.ENDER || layout == Layout.VILLAGER) return slot < backing.getContainerSize() ? slot : -1;
+            if (layout == Layout.INVENTORY) return slot < 36 ? slot : slot < 40 ? 75 - slot : slot < 43 ? slot : -1;
             if (slot >= 1 && slot <= 4) return 40 - slot;
             if (slot == 7) return Inventory.SLOT_OFFHAND;
             return slot >= 45 ? slot - 45 : slot >= 18 ? slot - 9 : -1;
@@ -117,7 +142,7 @@ public final class CarpetFakeMenus {
         @Override public ItemStack getItem(int index) {
             int slot = nativeSlot(index);
             if (slot >= 0) return backing.getItem(slot);
-            return buttons && index >= 0 && index < 18 ? controlIcon((ServerBot) target, index) : ItemStack.EMPTY;
+            return controls != null && index >= 0 && index < getContainerSize() ? controls.icon(index) : ItemStack.EMPTY;
         }
 
         @Override public void setItem(int index, ItemStack stack) {
@@ -133,6 +158,10 @@ public final class CarpetFakeMenus {
         @Override public ItemStack removeItemNoUpdate(int index) {
             int slot = nativeSlot(index);
             return slot < 0 ? ItemStack.EMPTY : backing.removeItemNoUpdate(slot);
+        }
+
+        @Override public List<ItemStack> getContents() {
+            return IntStream.range(0, getContainerSize()).mapToObj(this::getItem).toList();
         }
 
         @Override public void setChanged() { backing.setChanged(); }
@@ -152,7 +181,7 @@ public final class CarpetFakeMenus {
         private final Villager target;
 
         VillagerMenu(int id, Inventory viewer, Villager target) {
-            super(id, viewer, new Contents(target, target.getInventory(), 9, false));
+            super(id, viewer, new Contents(viewer.player, target, target.getInventory(), Layout.VILLAGER));
             this.target = target;
             slots.set(8, locked(getSlot(8)));
         }
@@ -177,27 +206,22 @@ public final class CarpetFakeMenus {
     private static final class PlayerMenu extends ChestMenu {
         private final ServerPlayer viewer;
         private final ServerPlayer target;
-        private final boolean command;
+        private final Access access;
         private final Contents contents;
 
-        PlayerMenu(int id, Inventory viewer, ServerPlayer target, boolean command, boolean ender, boolean buttons) {
-            this(id, viewer, target, command, ender, buttons, ender ? target.getEnderChestInventory().getContainerSize() : 54);
-        }
-
-        private PlayerMenu(int id, Inventory viewer, ServerPlayer target, boolean command, boolean ender, boolean buttons, int size) {
-            super(size == 27 ? MenuType.GENERIC_9x3 : MenuType.GENERIC_9x6, id, viewer,
-                new Contents(target, ender ? target.getEnderChestInventory() : target.getInventory(), size, buttons), size / 9);
+        PlayerMenu(int id, Inventory viewer, ServerPlayer target, Access access, Contents contents) {
+            super(contents.getContainerSize() == 27 ? MenuType.GENERIC_9x3 : MenuType.GENERIC_9x6, id, viewer,
+                contents, contents.getContainerSize() / 9);
             this.viewer = (ServerPlayer) viewer.player;
             this.target = target;
-            this.command = command;
-            this.contents = (Contents) getContainer();
-            if (ender) return;
-            for (int i = 0; i < 54; i++) {
+            this.access = access;
+            this.contents = contents;
+            for (int i = 0; i < contents.getContainerSize(); i++) {
                 Slot old = getSlot(i);
                 int mapped = contents.nativeSlot(i);
                 if (mapped < 0) {
                     slots.set(i, locked(old));
-                } else if (mapped >= 36 && mapped < 40) {
+                } else if (contents.backing instanceof Inventory && mapped >= 36 && mapped < 40) {
                     EquipmentSlot equipment = Inventory.EQUIPMENT_SLOT_MAPPING.get(mapped);
                     var armor = new ArmorSlot(contents, target, equipment, i, old.x, old.y, null);
                     armor.index = i;
@@ -207,7 +231,26 @@ public final class CarpetFakeMenus {
         }
 
         @Override public boolean stillValid(Player player) {
-            return player == viewer && allowed(viewer, target, command);
+            if (player != viewer || !allowed(viewer, target, access)) return false;
+            return switch (contents.layout) {
+                case ENDER_PANEL -> FakePlayerCompatConfig.openFakePlayerInventory
+                    && target.getEnderChestInventory() == contents.backing && contents.backing.getContainerSize() == 27;
+                case ENDER -> target.getEnderChestInventory() == contents.backing
+                    && contents.backing.getContainerSize() == contents.getContainerSize();
+                default -> true;
+            };
+        }
+
+        @Override public void broadcastChanges() {
+            if (contents.controls != null && contents.controls.refreshLanguage()
+                    && contents.layout == Layout.ENDER_PANEL && viewer.containerMenu == this) {
+                // The client can only change a screen title via OpenScreen. Keep the menu id,
+                // then resend the complete contents and cursor without running another open event.
+                viewer.connection.send(new ClientboundOpenScreenPacket(containerId, getType(), CarpetGcaView.enderTitle(viewer, target)));
+                broadcastFullState();
+                return;
+            }
+            super.broadcastChanges();
         }
 
         @Override public boolean canDragTo(Slot slot) {
@@ -221,9 +264,10 @@ public final class CarpetFakeMenus {
         @Override public void clicked(int index, int button, ContainerInput type, Player player) {
             if (!stillValid(player)) return;
             if (index >= 0 && index < contents.getContainerSize() && contents.nativeSlot(index) < 0) {
-                if (contents.buttons && type == ContainerInput.PICKUP && button >= 0 && button <= 1 && getCarried().isEmpty()) {
-                    press((ServerBot) target, viewer, index, button == 1);
-                    broadcastChanges();
+                if (contents.controls != null && (contents.layout == Layout.GCA
+                        || type == ContainerInput.PICKUP && getCarried().isEmpty())) {
+                    contents.controls.click(index, button == 1);
+                    if (viewer.containerMenu == this && stillValid(viewer)) broadcastChanges();
                 }
                 return;
             }
@@ -234,13 +278,16 @@ public final class CarpetFakeMenus {
         @Override public ItemStack quickMoveStack(Player player, int index) {
             if (!stillValid(player) || index < 0 || index >= slots.size() || !canDragTo(getSlot(index))
                     || !getSlot(index).mayPickup(player)) return ItemStack.EMPTY;
-            if (index < contents.getContainerSize() || !(contents.backing instanceof Inventory)) return super.quickMoveStack(player, index);
+            if (index < contents.getContainerSize() || contents.layout == Layout.ENDER) return super.quickMoveStack(player, index);
             Slot source = getSlot(index);
             ItemStack item = source.getItem();
             if (item.isEmpty()) return ItemStack.EMPTY;
             ItemStack before = item.copy();
             boolean moved;
-            if (!contents.buttons) {
+            if (contents.layout == Layout.ENDER_PANEL) {
+                // The vanilla merge pass does not call mayPlace on occupied slots.
+                moved = moveItemStackTo(item, 27, 54, false);
+            } else if (contents.layout == Layout.INVENTORY) {
                 moved = moveItemStackTo(item, 0, 41, false);
             } else {
                 var equip = item.get(DataComponents.EQUIPPABLE);
@@ -261,71 +308,5 @@ public final class CarpetFakeMenus {
             else source.setChanged();
             return before;
         }
-    }
-
-    private static boolean active(ServerBot bot, int index) {
-        if (index >= 9) return bot.getInventory().getSelectedSlot() == index - 9;
-        for (var action : bot.getBotActions()) {
-            if (action.isCancelled() || action.getDoNumberRemaining() != -1) continue;
-            if (index == 5 && action instanceof ServerAttackAction && action.getDoIntervalTick() == 11
-                    || index == 6 && action instanceof ServerAttackAction && action.getDoIntervalTick() == 0
-                    || index == 8 && action instanceof ServerUseItemAutoAction && action.getDoIntervalTick() == 0)
-                return true;
-        }
-        return false;
-    }
-
-    private static ItemStack controlIcon(ServerBot bot, int slot) {
-        String name = switch (slot) {
-            case 0 -> "Stop / Sort";
-            case 5 -> "Attack (12 ticks)";
-            case 6 -> "Attack";
-            case 8 -> "Use";
-            case 9 -> "1 / Sneak";
-            case 10 -> "2 / Close";
-            default -> Integer.toString(slot - 8);
-        };
-        var icon = new ItemStack(active(bot, slot) ? Items.BARRIER : Items.STRUCTURE_VOID, Math.max(1, slot - 8));
-        icon.set(DataComponents.ITEM_NAME, Component.literal(name));
-        return icon;
-    }
-
-    private static void press(ServerBot actor, ServerPlayer viewer, int slot, boolean right) {
-        if (slot == 0) {
-            if (right) sort(actor.getInventory());
-            else actor.stopCarpetActions();
-        } else if (slot >= 9) {
-            if (right && slot == 9) actor.setShiftKeyDown(!actor.isShiftKeyDown());
-            else if (right && slot == 10) actor.closeContainer();
-            else actor.selectCarpetSlot(slot - 9);
-        } else {
-            AbstractBotAction<?> action = slot == 8 ? new ServerUseItemAutoAction() : new ServerAttackAction();
-            action.setDoNumber(right && slot != 5 || active(actor, slot) ? 1 : -1);
-            action.setDoIntervalTick(slot == 5 ? 11 : 0);
-            actor.scheduleCarpetAction(action, viewer.getBukkitEntity());
-        }
-    }
-
-    private static void sort(Inventory inventory) {
-        var slots = new ArrayList<Integer>();
-        var stacks = new ArrayList<ItemStack>();
-        for (int i = 0; i < 36; i++) {
-            int index = (i + 9) % 36;
-            var item = inventory.getItem(index);
-            if (index == inventory.getSelectedSlot() || item.getCount() > item.getMaxStackSize()) continue;
-            slots.add(index);
-            if (item.isEmpty()) continue;
-            for (var partial : stacks) {
-                if (!ItemStack.isSameItemSameComponents(item, partial)) continue;
-                int count = Math.min(item.getCount(), partial.getMaxStackSize() - partial.getCount());
-                partial.grow(count);
-                item.shrink(count);
-                if (item.isEmpty()) break;
-            }
-            if (!item.isEmpty()) stacks.add(item);
-        }
-        stacks.sort(Comparator.comparing(stack -> stack.getItem().toString()));
-        for (int i = 0; i < slots.size(); i++) inventory.setItem(slots.get(i), i < stacks.size() ? stacks.get(i) : ItemStack.EMPTY);
-        inventory.setChanged();
     }
 }

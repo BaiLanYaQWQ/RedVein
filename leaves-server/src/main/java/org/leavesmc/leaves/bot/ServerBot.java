@@ -83,6 +83,7 @@ import org.leavesmc.leaves.bot.agent.actions.AbstractBotAction;
 import org.leavesmc.leaves.bot.agent.actions.ServerMoveAction;
 import org.leavesmc.leaves.bot.agent.configs.AbstractBotConfig;
 import org.leavesmc.leaves.carpet.CarpetFakeActions;
+import org.leavesmc.leaves.carpet.CarpetFakeMenus;
 import org.leavesmc.leaves.carpet.CarpetFakeShadow;
 import org.leavesmc.leaves.carpet.CarpetMobDrops;
 import org.leavesmc.leaves.entity.bot.CraftBot;
@@ -600,10 +601,10 @@ public class ServerBot extends ServerPlayer {
     public @NotNull InteractionResult interact(@NotNull Player player, @NotNull InteractionHand hand, @NotNull net.minecraft.world.phys.Vec3 location) {
         if (this.canOpenInventory()) {
             if (player instanceof ServerPlayer player1 && player.getMainHandItem().isEmpty()) {
-                if (this.carpet && !this.canViewCarpetInventory(player1)) return InteractionResult.FAIL;
+                if (this.carpet) return CarpetFakeMenus.openFakeInventory(player1, this);
                 BotInventoryOpenEvent event = new BotInventoryOpenEvent(this.getBukkitEntity(), player1.getBukkitEntity());
                 getServer().server.getPluginManager().callEvent(event);
-                if (!event.isCancelled() && (!this.carpet || this.canViewCarpetInventory(player1))) {
+                if (!event.isCancelled()) {
                     player.openMenu(new SimpleMenuProvider((i, inventory, p) -> ChestMenu.sixRows(i, inventory, this.container), this.getDisplayName()));
                     return InteractionResult.SUCCESS;
                 }

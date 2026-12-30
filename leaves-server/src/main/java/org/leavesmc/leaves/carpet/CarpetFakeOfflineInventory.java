@@ -11,7 +11,6 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
@@ -151,7 +150,7 @@ public final class CarpetFakeOfflineInventory extends ChestMenu {
             var data = read(file);
             if (!target.id().equals(data.read("UUID", UUIDUtil.CODEC).orElse(null))
                     || NbtUtils.getDataVersion(data) != ca.spottedleaf.dataconverter.minecraft.util.Version.getCurrentVersion()) return false;
-            var title = Component.literal(requested + " (Offline)");
+            var title = CarpetGcaView.offlineTitle(viewer, target.id(), target.name());
             var opened = viewer.openMenu(new SimpleMenuProvider((id, inventory, ignored) ->
                 new CarpetFakeOfflineInventory(id, inventory, target, file, data, ender), title));
             if (opened.isEmpty() || !(viewer.containerMenu instanceof CarpetFakeOfflineInventory menu) || !target.equals(menu.target)) return false;
