@@ -231,7 +231,7 @@ simulation-distance=3
                 if probes:
                     self.wait_for('[USE] 结论: 能吃 ✓  消耗=1')
                     markers = ['[PAPER] PASS', '[API] PASS snapshots', '[PHASE2] PASS', '[PHASE4] PASS',
-                               '[FAKE] PASS', '[FAKE] PASS Org profiles v0-v5', '[COUNTER] PASS atomic configuration',
+                               '[GCA] PASS packet vetoes', '[FAKE] PASS', '[FAKE] PASS Org profiles v0-v5', '[COUNTER] PASS atomic configuration',
                                '[COUNTER] PASS string farm', '[COUNTER] PASS single and double chest 27/54',
                                '[FAKE] PASS teleport cancellation', '[LOG] PASS', 'native Ctrl+Q (both values',
                                '[COUNTER] PASS AMS disposable command writes', '[CARPET] PASS 59 namespaced roots',
@@ -341,6 +341,13 @@ anticheat:
     def check(self):
         if self.case == 'full':
             self.cold_start()
+        if self.case == 'gca':
+            # Exercise the normal /player path with only Carpet enabled. No test plugin or /bot settings.
+            self.write('gca-test-only', 'disposable')
+            self.write('leaves.yml', 'settings:\n  protocol:\n    leaves-carpet-support: true\n')
+            with self.boot('menus'):
+                self.client('compat_gca_wire')
+            return
         self.configure()
         if self.case == 'string':
             self.write('string-test-only', 'disposable')
@@ -584,7 +591,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--jar', type=Path, default=BUNDLE, help='built Leaves bundler jar')
     parser.add_argument('--eula-file', type=Path, required=True, help='existing accepted test server eula.txt')
-    parser.add_argument('--mode', choices=['full', 'legacy', 'hidden', 'owner', 'bots', 'rules', 'clock', 'gameplay', 'string', 'storage', 'clip', 'all'], default='full')
+    parser.add_argument('--mode', choices=['full', 'legacy', 'hidden', 'owner', 'bots', 'gca', 'rules', 'clock', 'gameplay', 'string', 'storage', 'clip', 'all'], default='full')
     parser.add_argument('--clip', type=Path, help='built Leavesclip for --mode clip or --mode all')
     parser.add_argument('--mojang-server', type=Path, help='local Mojang 26.3 jar (default: paperweight cache)')
     parser.add_argument('--keep', action='store_true', help='keep the private temporary worlds and all logs on success')
@@ -597,11 +604,11 @@ def main():
     root = Path(tempfile.mkdtemp(prefix='rsc-leaves-check-'))
     print(f'Sandbox {root}', flush=True)
     try:
-        modes = ['full', 'legacy', 'hidden', 'owner', 'bots', 'rules', 'clock', 'gameplay', 'string', 'storage', 'clip'] if args.mode == 'all' else [args.mode]
+        modes = ['full', 'legacy', 'hidden', 'owner', 'bots', 'gca', 'rules', 'clock', 'gameplay', 'string', 'storage', 'clip'] if args.mode == 'all' else [args.mode]
         run_logged([sys.executable, '-B', TEST / 'check_languages.py'], root / 'translations.log', cwd=REPO)
         run_logged([sys.executable, '-B', RSC / 'check_reference.py', '--jar', args.jar], root / 'bundle-api.log', cwd=REPO)
         print('PASS bundled plugin API references and language files', flush=True)
-        if modes not in (['owner'], ['clip']):
+        if modes not in (['owner'], ['clip'], ['gca']):
             compile_probes(root, args.jar)
         for case in modes:
             if case == 'clip':

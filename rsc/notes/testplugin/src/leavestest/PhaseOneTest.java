@@ -68,7 +68,8 @@ final class PhaseOneTest {
                 for (Fixture fixture : List.<Fixture>of(new PhaseTwoUpdateTest(test)::run, new PhaseTwoRotationTest(test)::run,
                     new PhaseTwoTntTest(test)::run, new PhaseTwoLagSpawnTest(test)::run,
                     new PhaseTwoPistonTest(test)::run, new PhaseTwoPistonReloadTest(test)::run,
-                    new PhaseTwoChestTest(test)::run, new PhaseTwoExplosionTest(test)::run, PhaseTwoPlayerSpawnTest::run, new CompatFakeTest(test)::run, new CompatLogTest(test)::run, new CompatCounterTest(test)::run)) {
+                    new PhaseTwoChestTest(test)::run, new PhaseTwoExplosionTest(test)::run, PhaseTwoPlayerSpawnTest::run, new CompatFakeTest(test)::run,
+                    new CompatGcaTest(test)::run, new CompatLogTest(test)::run, new CompatCounterTest(test)::run)) {
                     try { fixture.run(); }
                     catch (Exception | AssertionError failure) { failures.addSuppressed(failure); }
                 }

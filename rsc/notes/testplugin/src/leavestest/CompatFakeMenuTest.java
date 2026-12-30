@@ -65,6 +65,11 @@ final class CompatFakeMenuTest implements Listener {
             menu.clicked(6, 0, ContainerInput.QUICK_MOVE, viewer);
             check(menu.getCarried().isEmpty() && bot.getInventory().getItem(0).getCount() == 7
                 && menu.quickMoveStack(viewer, 6).isEmpty() && !menu.canDragTo(menu.getSlot(6)), "button extraction");
+            // GCA turns a second control press in the same game tick into Stop.
+            menu.clicked(0, 0, ContainerInput.PICKUP, viewer);
+            viewer.closeContainer();
+            check(command("CFInput inventory") == 1, "reopen controls");
+            menu = viewer.containerMenu;
             menu.clicked(11, 0, ContainerInput.PICKUP, viewer);
             check(bot.getInventory().getSelectedSlot() == 2, "hotbar button");
             rules.set("playerCommandOpenPlayerInventory", "false");
