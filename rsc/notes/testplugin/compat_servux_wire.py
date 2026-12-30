@@ -23,7 +23,7 @@ def fixture():
     ops = {p['name']: p['level'] for p in json.loads((world / 'ops.json').read_text())}
     guests = {p['name'] for p in json.loads((world / 'whitelist.json').read_text())}
     port = int(sys.argv[1])
-    if (sys.argv[2:] not in ([], ['disabled'], ['village']) or not __debug__ or not 1024 < port < 65536 or port in (25565, 25566)
+    if (sys.argv[2:] not in ([], ['disabled'], ['village'], ['published']) or not __debug__ or not 1024 < port < 65536 or port in (25565, 25566)
             or (world / 'servux-test-only').read_text().strip() != 'disposable'
             or not {'server-ip=127.0.0.1', f'server-port={port}', 'online-mode=false', 'white-list=true'} <= set(props)
             or ops.get('CarpetTester') != 4 or ops.get('UpdateTester') != 4
@@ -366,6 +366,49 @@ def placements(op):
     print('PASS permission revocation and disconnect cancel any remaining chunk writes')
 
 
+def published(op):
+    """Forward payloads between PublishedServuxCodec and the disposable 26.3 server."""
+    root = Path('codec')
+
+    def send(name, ch=None):
+        payload = (root / ('c-' + name)).read_bytes()
+        op.mc['send'](op.ids['SERVERBOUND_CUSTOM_PAYLOAD'], op.mc['string']('servux:' + (ch or name)) + payload)
+
+    def receive(name, ch, kind):
+        raw = op.wait(lambda k, d: k == ('servux:' + ch, kind), name)
+        (root / ('s-' + name)).write_bytes(op.mc['vi'](kind) + raw)
+        print('S2C', name, 'id', kind, 'bytes', len(raw))
+
+    op.command('gamemode creative @s')
+    op.command('tp @s 12 101 8')
+    op.command('forceload add 0 0 31 15')
+    op.command('fill 15 100 8 16 100 8 air')
+    op.require('loaded 16 100 8', timeout=5)
+    for ch in ['litematics', 'entity_data', 'hud_metadata', 'structures']:
+        send(ch)
+        receive(ch, ch, 1)
+    receive('village', 'structures', 2)
+    send('spawn', 'hud_metadata')
+    receive('spawn', 'hud_metadata', 3)
+    send('loggers', 'hud_metadata')
+    receive('loggers', 'hud_metadata', 7)
+    send('paste1', 'litematics')
+    send('paste2', 'litematics')
+    receive('progress', 'litematics', 16)
+    receive('done', 'litematics', 16)
+    op.completed(2)
+    op.require('block 15 100 8 oak_log[axis=x]')
+    op.require('block 16 100 8 barrel[facing=west]')
+    op.require('items block 16 100 8 container.0 minecraft:gold_ingot[count=7]')
+    print('PASS actual OP placement across chunks, oak log X, barrel west with seven gold ingots')
+    for key, ch in (('be', 'litematics'), ('hud_be', 'entity_data')):
+        send(key, ch)
+        receive(key, ch, 5)
+    send('bulk', 'litematics')
+    receive('bulk', 'litematics', 11)
+    print('PASS real mod requests accepted by the new core')
+
+
 def exercise(op, guest):
     # The command marker drains unsolicited join metadata before each request.
     op.command('tp @a 8 -60 8')
@@ -414,6 +457,8 @@ if __name__ == '__main__':
     with closing(Client('CarpetTester')) as op:
         if mode == ['village']:
             village(op)
+        elif mode == ['published']:
+            published(op)
         elif mode == ['disabled']:
             op.command('fill 8 100 8 11 100 8 air')
             op.command('tp @s 8 -60 8')

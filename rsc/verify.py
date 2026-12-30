@@ -79,9 +79,8 @@ def carpet_defaults(text):
     return result
 
 
-def compile_probes(root, jar):
+def extract_libraries(libraries, jar):
     # Use exactly the API, Minecraft classes and libraries from the tested artifact.
-    libraries = root / 'classpath'
     libraries.mkdir()
     paths = []
     with zipfile.ZipFile(jar) as bundle:
@@ -93,6 +92,12 @@ def compile_probes(root, jar):
                     shutil.copyfileobj(source, target)
                 paths.append(str(path))
     require(paths, 'Supply the Leaves bundler jar built by :leaves-server:createBundlerJar')
+    return paths
+
+
+def compile_probes(root, jar):
+    libraries = root / 'classpath'
+    paths = extract_libraries(libraries, jar)
     classes = root / 'classes'
     classes.mkdir()
     source = TEST / 'src'
@@ -137,6 +142,7 @@ class Server:
         # the disposable fixture. The six Carpet packs come from the tested jar itself.
         self.write('cache/leaves/26.3/assets.json', '{"objects":{}}')
         self.jar = args.jar
+        self.servux_mods = args.servux_mods
         self.port = port_number()
         self.case = case
         self.serial = 0
@@ -381,6 +387,41 @@ anticheat:
         with self.boot('village'):
             require(options(config()) == options(shared), 'Explicit share-seed changed on restart')
             self.client('compat_servux_wire', 'village')
+
+        if self.servux_mods:
+            self.write('leaves.yml', original)
+            self.published_servux_codec()
+
+    def published_servux_codec(self):
+        # Keep optional, hash-pinned client jars in a separate JVM and out of the server classpath.
+        codec = self.work / 'codec'
+        classes = codec / 'classes'
+        classes.mkdir(parents=True)
+        source = TEST / 'servux'
+        paths = []
+        for row in (source / 'SHA512SUMS').read_text().splitlines():
+            digest, name = row.split()
+            target = codec / name
+            shutil.copyfile(self.servux_mods / name, target)
+            require(hashlib.sha512(target.read_bytes()).hexdigest() == digest, f'Wrong SHA-512 for {name}')
+            paths.append(str(target))
+        paths.extend(extract_libraries(codec / 'lib', self.jar))
+        run_logged([jdk('javac'), '-J-Xmx512M', '-J-XX:ActiveProcessorCount=2', '-proc:none', '-encoding', 'UTF-8',
+                    '-d', classes, '-cp', os.pathsep.join(paths), source / 'PublishedServuxCodec.java'],
+                   codec / 'javac.log', cwd=self.work)
+        command = [jdk('java'), '-Xmx768M', '-XX:ActiveProcessorCount=2', '-cp',
+                   os.pathsep.join([str(classes), *paths]), 'PublishedServuxCodec']
+
+        def run_codec(action):
+            output = run_logged([*command, action], codec / (action + '.log'), cwd=self.work)
+            for line in output.splitlines():
+                if line.startswith('PASS '):
+                    print(line, flush=True)
+
+        run_codec('encode')
+        with self.boot('published'):
+            self.client('compat_servux_wire', 'published')
+        run_codec('decode')
 
     def check(self):
         if self.case == 'servux':
@@ -658,8 +699,13 @@ def main():
     parser.add_argument('--mode', choices=[*cases, 'all'], default='full')
     parser.add_argument('--clip', type=Path, help='built Leavesclip for --mode clip or --mode all')
     parser.add_argument('--mojang-server', type=Path, help='local Mojang 26.3 jar (default: paperweight cache)')
+    parser.add_argument('--servux-mods', type=Path, help='optional directory of pinned client jars for --mode servux or all')
     parser.add_argument('--keep', action='store_true', help='keep the private temporary worlds and all logs on success')
     args = parser.parse_args()
+    if args.servux_mods:
+        if args.mode not in ('servux', 'all') or not args.servux_mods.is_dir():
+            parser.error('--servux-mods requires a client jar directory and --mode servux or all')
+        args.servux_mods = args.servux_mods.resolve()
     args.jar = args.jar.resolve(strict=True)
     args.eula_file = args.eula_file.resolve(strict=True)
     require(re.search(r'(?mi)^\s*eula\s*=\s*true\s*$', args.eula_file.read_text()), 'Supply an accepted test EULA file')
