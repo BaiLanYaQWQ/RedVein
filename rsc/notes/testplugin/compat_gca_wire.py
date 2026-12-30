@@ -72,6 +72,7 @@ class MenuClient(Client):
         if count == 0:
             return None
         item = {'count': count, 'item': read(data)}
+        name, lore = None, []
         added, removed = read(data), read(data)
         for _ in range(added):
             component = read(data)
@@ -79,14 +80,24 @@ class MenuClient(Client):
             if component == 0:
                 item['custom'] = nbt(data)
             elif component in (6, 9):
-                item['name'] = label(nbt(data))
+                name = nbt(data)
+                item['name'] = label(name)
             elif component == 10:
                 item['model'] = data.read(read(data)).decode()
             elif component == 11:
-                item['lore'] = [label(nbt(data)) for _ in range(read(data))]
+                lore = [nbt(data) for _ in range(read(data))]
+                item['lore'] = list(map(label, lore))
             else:
                 raise AssertionError(('unexpected item component', component, item))
         assert removed == 0, (item, removed)
+        if item.get('custom', {}).get('GcaClear'):
+            assert name['color'] == 'white' and name['bold'] and name['italic'] == 0, name
+            assert all(line['color'] == 'gray' and line['italic'] for line in lore), lore
+            if name['translate'].endswith(('.interval', '.continuous')):
+                state = name['with'][-1]
+                enabled = item['model'] == MODEL_ON
+                assert state['bold'] and state['color'] == ('green' if enabled else 'red'), state
+                assert state['translate'] == 'carpet-org-addition.button.' + ('on' if enabled else 'off'), state
         return item
 
     def receive(self):
@@ -174,6 +185,7 @@ class MenuClient(Client):
         assert '12' in self.slots[5]['name']
         for index in (0, 6, 8, 9, 10):
             assert ('右键' if chinese else 'Right click') in self.slots[index]['lore'][0], self.slots[index]
+        assert all('lore' not in self.slots[index] for index in (5, *range(11, 18)))
         print('PASS', 'zh_cn' if chinese else 'en_us', self.slots[5]['name'], self.slots[6]['lore'])
 
     def state_change(self, index, enabled):
@@ -212,7 +224,7 @@ def exercise(viewer, port):
         other.dismiss()
     finally:
         other.close()
-    print('PASS all six locales in an open menu, two simultaneous viewers with different languages')
+    print('PASS GCA models, colors, lore and tags, all six locales, two simultaneous viewers')
     run('carpet language en_us')
     viewer.wait_for(lambda: 'Attack' in viewer.slots[5]['name'], 'fixed language override')
     viewer.check_buttons(False)
@@ -286,6 +298,8 @@ def exercise(viewer, port):
     viewer.interact(sneak=True)
     assert b'gca.player.ender_chest' in viewer.title, viewer.title
     assert viewer.slots[27]['count'] == 3 and viewer.slots[26]['name'], viewer.slots[:28]
+    assert all(item == viewer.slots[2] for item in viewer.slots[3:26])
+    assert viewer.slots[0]['item'] == viewer.slots[1]['item'] == viewer.slots[26]['item'] != viewer.slots[2]['item']
     run('carpet language auto')
     viewer.wait_for(lambda: '末影'.encode() in viewer.title and viewer.state is not None, 'ender title did not change')
     assert '退出' in viewer.slots[26]['name']
@@ -293,6 +307,7 @@ def exercise(viewer, port):
         assert viewer.slots[index]['lore'] == ['关'], viewer.slots[index]
         viewer.click(index)
         viewer.wait_for(lambda: viewer.slots[index]['lore'] == ['开'], ('ender button', index))
+        assert viewer.slots[index]['item'] != viewer.slots[26]['item']
     viewer.wait_for(lambda: run('execute if data entity GcaProbe {OnGround:0b}', None)['return'], 'jump off ground')
     viewer.click(26)
     viewer.wait_for(lambda: viewer.menu is None and run('execute unless entity GcaProbe', None)['return'], 'quit')
