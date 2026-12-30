@@ -161,7 +161,7 @@ final class CarpetFakeProfiles {
             actions.add(action.save(new CompoundTag()).toString());
             var descriptor = new JsonObject();
             descriptor.addProperty("interval", action.getDoIntervalTick() + 1);
-            descriptor.addProperty("continuous", action.getDoNumberRemaining() == -1);
+            descriptor.addProperty("continuous", action.isCarpetContinuous());
             simple.add(action.getName().equals("use_auto") ? "use" : action.getName(), descriptor);
         }
         profile.add("simple_action", simple);
@@ -292,7 +292,10 @@ final class CarpetFakeProfiles {
                 var action = registered.create();
                 var descriptor = entry.getValue().getAsJsonObject();
                 action.setDoIntervalTick(Math.max(1, descriptor.get("interval").getAsInt()) - 1);
-                action.setDoNumber(descriptor.get("continuous").getAsBoolean() || action.getDoIntervalTick() > 0 ? -1 : 1);
+                // Org simple actions repeat, including interval 1. The separate continuous
+                // flag determines how the inventory control displays and toggles them.
+                action.setDoNumber(-1);
+                action.setCarpetContinuous(descriptor.get("continuous").getAsBoolean());
                 result.add(action);
             }
         }

@@ -62,7 +62,7 @@ final class CarpetGcaControls {
         for (var action : target.getBotActions()) {
             if (action.isCancelled() || action.getDoNumberRemaining() != -1) continue;
             if (slot == 5 && action instanceof ServerAttackAction && action.getDoIntervalTick() == 11) return true;
-            if (action.getDoIntervalTick() != 0) continue;
+            if (!action.isCarpetContinuous()) continue;
             if (slot == 1 && action instanceof ServerJumpAction
                     || slot == 6 && (action instanceof ServerAttackAction || action instanceof ServerBreakBlockAction)
                     || slot == 8 && action instanceof ServerUseItemAutoAction) return true;
@@ -118,6 +118,7 @@ final class CarpetGcaControls {
         action.setDoNumber(-1);
         action.setStartDelayTick(period - 1);
         action.setDoIntervalTick(period - 1);
+        action.setCarpetContinuous(period == 1);
         if (!target.scheduleCarpetAction(action, viewer.getBukkitEntity())) cancelled();
     }
 

@@ -235,6 +235,7 @@ public final class CarpetPlayerCommand {
         action.setStartDelayTick(delay);
         // Leaves stores the number of whole ticks to skip, not the period.
         action.setDoIntervalTick(interval - 1);
+        action.setCarpetContinuous(continuous);
         return dispatch(ctx, name, bot -> bot.scheduleCarpetAction(action, ctx.getSource().getBukkitSender()),
             player -> CarpetAmsPlayerActions.schedule(ctx.getSource(), player, name, count, delay, interval, action.getCarpetPerTick(),
                 action instanceof ServerDropAction drop ? drop.getSelectedSlot() : ServerDropAction.MAIN_HAND, continuous));

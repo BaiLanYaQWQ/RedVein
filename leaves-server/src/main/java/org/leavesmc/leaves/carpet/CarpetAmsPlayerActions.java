@@ -221,6 +221,7 @@ public final class CarpetAmsPlayerActions {
                 next.setDoNumber(task.remaining);
                 next.setDoIntervalTick(task.interval - 1);
                 next.setCarpetPerTick(task.perTick);
+                next.setCarpetContinuous(task.continuous);
                 result.add(next);
             }
         }

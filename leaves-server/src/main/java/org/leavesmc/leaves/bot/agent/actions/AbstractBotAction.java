@@ -6,6 +6,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.leavesmc.leaves.LeavesLogger;
 import org.leavesmc.leaves.bot.ServerBot;
 import org.leavesmc.leaves.bot.agent.ExtraData;
@@ -35,6 +36,7 @@ public abstract class AbstractBotAction<E extends AbstractBotAction<E>> {
     private int initialTickInterval;
     private int initialNumber;
     private int carpetPerTick = 1;
+    private @Nullable Boolean carpetContinuous;
 
     private int tickToNext;
     private int numberRemaining;
@@ -98,6 +100,17 @@ public abstract class AbstractBotAction<E extends AbstractBotAction<E>> {
 
     public int getCarpetPerTick() {
         return this.carpetPerTick;
+    }
+
+    // /player ... continuous and interval 1 run at the same rate, but only the former
+    // latches a GCA button. Existing saves without the mode retain their previous display.
+    public void setCarpetContinuous(boolean continuous) {
+        this.carpetContinuous = continuous;
+    }
+
+    public boolean isCarpetContinuous() {
+        return this.numberRemaining == -1 && (this.carpetContinuous != null
+            ? this.carpetContinuous : this.initialTickInterval == 0 && this.carpetPerTick == 1);
     }
 
     public void tryTick(ServerBot bot) {
@@ -193,6 +206,7 @@ public abstract class AbstractBotAction<E extends AbstractBotAction<E>> {
             nbt.putInt("initialTickInterval", this.initialTickInterval);
             nbt.putInt("initialNumber", this.initialNumber);
             if (this.carpetPerTick > 1) nbt.putInt("carpetPerTick", this.carpetPerTick);
+            if (this.carpetContinuous != null) nbt.putBoolean("carpetContinuous", this.carpetContinuous);
 
             nbt.putInt("tickToNext", this.tickToNext);
             nbt.putInt("numberRemaining", this.numberRemaining);
@@ -207,6 +221,7 @@ public abstract class AbstractBotAction<E extends AbstractBotAction<E>> {
         this.initialTickInterval = nbt.getIntOr("initialTickInterval", 0);
         this.initialNumber = nbt.getIntOr("initialNumber", 0);
         this.setCarpetPerTick(nbt.getIntOr("carpetPerTick", 1));
+        this.carpetContinuous = nbt.getBoolean("carpetContinuous").orElse(null);
 
         this.tickToNext = nbt.getIntOr("tickToNext", 0);
         this.numberRemaining = nbt.getIntOr("numberRemaining", 0);
