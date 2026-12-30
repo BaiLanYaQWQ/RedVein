@@ -1,5 +1,7 @@
 # RedVein · 红脉
 
+**仓库所有者与主要维护者**　[BaiLanYaQWQ](https://github.com/BaiLanYaQWQ) · [上游致谢](#致谢)
+
 **让红石成为世界的脉络。**
 
 RedVein 是我给自己的 **RSC 生电服** 维护的 Minecraft **26.3** 服务端核心，原名 [RSC-Leaves](https://github.com/BaiLanYaQWQ/RSC-Leaves)。Red 来自红石，Vein 指叶脉。这个名字也留住了项目与 Leaves 的渊源。
@@ -124,6 +126,33 @@ mkdir ../rsc-test && (
 
 首次启动会下载原版服务端。阅读并接受 [Minecraft EULA](https://aka.ms/MinecraftEULA) 后，按提示编辑测试目录的 `eula.txt`，在该目录重新执行 `MEMORY=4G bash start.sh`。
 
-## 上游与许可
+## 许可
 
-感谢 [LeavesMC](https://github.com/LeavesMC/Leaves)、[PaperMC](https://github.com/PaperMC/Paper)、[Lophine](https://github.com/LophineLabs/Lophine) 与 [Fabric Carpet](https://github.com/gnembon/fabric-carpet) 的工作。保留[原有许可说明](LICENSE.md)和各源文件的版权声明。
+本项目保留[上游许可说明](LICENSE.md)和各源文件中的版权声明。
+
+## 致谢
+
+感谢 [PaperMC](https://github.com/PaperMC/Paper) 提供服务端与插件 API，也感谢 [Fabric Carpet](https://github.com/gnembon/fabric-carpet) 为生电玩家带来规则系统、假人和 Scarpet。
+
+### Leaves
+
+感谢 [LeavesMC](https://github.com/LeavesMC/Leaves) 团队和所有参与 Leaves 开发的贡献者。RedVein 从 [HyacinthHaru 维护的 Leaves 26.3 分支](https://github.com/HyacinthHaru/Leaves/tree/61984ac3ec4d5b7c625faa05457e66caafbccf52) 起步，沿用了它的生电机制、假人系统和协议支持。
+
+<details>
+<summary>查看 RedVein 继承的 Leaves 贡献者名单（按名称排序）</summary>
+
+[Bluemangoo](https://github.com/Bluemangoo) · [Dreeam-qwq](https://github.com/Dreeam-qwq) · [Fortern](https://github.com/Fortern) · [GuangChen2333](https://github.com/GuangChen2333) · [HaHaWTH](https://github.com/HaHaWTH) · [huanli233](https://github.com/huanli233)
+
+[HyacinthHaru](https://github.com/HyacinthHaru) · [KujouMolean](https://github.com/KujouMolean) · [lhx28](https://github.com/lhx28) · [LittleChest](https://github.com/LittleChest) · [Lumine1909](https://github.com/Lumine1909) · [MC-XiaoHei](https://github.com/MC-XiaoHei)
+
+[qyl27](https://github.com/qyl27) · [Request Timeout](https://github.com/BaiLanYaQWQ/RedVein/commit/73fd5b86f4a52e530723b9caa3bc62f1db01c997) · [s-yh-china](https://github.com/s-yh-china) · [skvoooznyak](https://github.com/skvoooznyak) · [Suisuroru](https://github.com/Suisuroru) · [woshishabii](https://github.com/woshishabii)
+
+[Wzp-2008](https://github.com/Wzp-2008) · [xiao-k233](https://github.com/xiao-k233) · [XIAYM-gh](https://github.com/XIAYM-gh) · [YANANEER](https://github.com/YANANEER) · [YuanYuanOwO](https://github.com/YuanYuanOwO) · [z0z0r4](https://github.com/z0z0r4)
+
+[查看 Leaves 26.3 的原始提交记录](https://github.com/BaiLanYaQWQ/RedVein/commits/61984ac3ec4d5b7c625faa05457e66caafbccf52/)
+
+</details>
+
+### 特别感谢 Lophine
+
+特别感谢 [LophineLabs](https://github.com/LophineLabs/Lophine) 团队和所有为 Lophine 贡献代码的开发者。RedVein 的 Carpet 兼容层移植自 [Lophine 26.3](https://github.com/LophineLabs/Lophine/tree/066b3d2e7b519005a7b04331ad2cfde545412202)。从规则同步、假人操作到 Scarpet 脚本运行，我都以 Lophine 的实现为对照。谢谢你们把这些工作开源，让我的 RSC 生电服能在保留 Leaves 使用习惯的同时用上 Carpet。
