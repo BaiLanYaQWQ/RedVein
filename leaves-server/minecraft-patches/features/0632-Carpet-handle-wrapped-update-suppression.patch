@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Leaves Carpet <carpet@localhost>
+Date: Wed, 30 Dec 2026 20:37:35 +0800
+Subject: [PATCH] Finish handling wrapped update suppression in world and
+ packet ticks
+
+Match the Lophine 26.3 world tick guard and keep the packet watchdog cleanup. Unrelated exceptions still follow the vanilla error path.
+
+diff --git a/net/minecraft/network/PacketProcessor.java b/net/minecraft/network/PacketProcessor.java
+index f46f656922c24155855fd70151fef817404665a9..6e5ff7770c3aed4371647a9e41f3ce0db7a1dfb4 100644
+--- a/net/minecraft/network/PacketProcessor.java
++++ b/net/minecraft/network/PacketProcessor.java
+@@ -116,2 +116,3 @@ public class PacketProcessor implements AutoCloseable {
+                         exception.consume();
++                        return; // Already handled. Do not report a second packet failure for the wrapper.
+                     }
+diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
+index 1944b4c33c024538d41bbb8feedf11cf601f803b..26148521389d98085d635d876498551aad407192 100644
+--- a/net/minecraft/server/MinecraftServer.java
++++ b/net/minecraft/server/MinecraftServer.java
+@@ -1863,7 +1863,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+                     exception.consume();
++                } else {
++                    CrashReport report = CrashReport.forThrowable(t, "Exception ticking world");
++                    level.fillReportDetails(report);
++                    throw new ReportedException(report);
+                 }
+                 // Leaves end - update suppression crash fix
+-                CrashReport report = CrashReport.forThrowable(t, "Exception ticking world");
+-                level.fillReportDetails(report);
+-                throw new ReportedException(report);
+             }
