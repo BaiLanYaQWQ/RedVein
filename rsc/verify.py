@@ -338,7 +338,53 @@ anticheat:
         self.batch('scriptguest', name=GUEST)
         self.console('carpet commandScriptACE ops')
 
+    def servux(self):
+        self.write('servux-test-only', 'disposable')
+
+        def section(text):
+            return text.split('    servux:\n', 1)[1].split('\n    bbor-protocol:', 1)[0]
+
+        def options(text):
+            return re.findall(r'(?m)^ +([a-z-]+): (true|false|[0-9]+)$', section(text))
+
+        def config():
+            return (self.directory / 'leaves.yml').read_text(encoding='utf8')
+
+        with self.boot('defaults'):
+            original = config()
+            require('    leaves-carpet-support: false\n' in original, 'Servux requires an unrelated Carpet opt-in')
+            sample = (RSC / 'server/leaves.yml.sample').read_text(encoding='utf8')
+            require(options(original) == options(sample), 'Servux defaults and sample differ')
+            require(dict(options(original)) == {
+                'structure-protocol': 'true', 'entity-protocol': 'true', 'hud-metadata-protocol': 'true',
+                'hud-logger-protocol': 'true', 'hud-update-interval': '1', 'hud-metadata-protocol-share-seed': 'false',
+                'enable': 'true', 'max-nbt-size': '2097152',
+            }, 'Unexpected Servux defaults')
+            self.client('compat_servux_wire')
+        off = original.replace(section(original), section(original).replace(': true', ': false'))
+        self.write('leaves.yml', off)
+        with self.boot('disabled'):
+            require(options(config()) == options(off), 'Servux switches changed on restart')
+            self.client('compat_servux_wire', 'disabled')
+
+        # A new superflat world has a village at chunk 0,0 with this seed. Make sharing explicit.
+        props = (self.directory / 'server.properties').read_text()
+        lines = [line for line in props.splitlines() if not line.startswith(
+            ('level-name=', 'level-type=', 'level-seed=', 'generate-structures=', 'generator-settings='))]
+        lines += ['level-name=structures', 'level-type=minecraft:flat', 'level-seed=20261515',
+                  'generate-structures=true', 'generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},'
+                  '{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],'
+                  '"biome":"minecraft:plains","structure_overrides":["minecraft:villages"]}']
+        self.write('server.properties', '\n'.join(lines) + '\n')
+        shared = original.replace('hud-metadata-protocol-share-seed: false', 'hud-metadata-protocol-share-seed: true')
+        self.write('leaves.yml', shared)
+        with self.boot('village'):
+            require(options(config()) == options(shared), 'Explicit share-seed changed on restart')
+            self.client('compat_servux_wire', 'village')
+
     def check(self):
+        if self.case == 'servux':
+            return self.servux()
         if self.case == 'full':
             self.cold_start()
         if self.case in ('gca', 'suppression'):
@@ -601,7 +647,7 @@ def clip_check(root, args):
 
 
 def main():
-    cases = ['full', 'legacy', 'hidden', 'owner', 'bots', 'gca', 'suppression', 'rules', 'clock',
+    cases = ['full', 'legacy', 'hidden', 'owner', 'bots', 'gca', 'suppression', 'servux', 'rules', 'clock',
              'gameplay', 'string', 'storage', 'clip']
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--jar', type=Path, default=BUNDLE, help='built Leaves bundler jar')
@@ -623,7 +669,7 @@ def main():
         run_logged([sys.executable, '-B', TEST / 'check_languages.py'], root / 'translations.log', cwd=REPO)
         run_logged([sys.executable, '-B', RSC / 'check_reference.py', '--jar', args.jar], root / 'bundle-api.log', cwd=REPO)
         print('PASS bundled plugin API references and language files', flush=True)
-        if args.mode not in ('owner', 'clip', 'gca'):
+        if args.mode not in ('owner', 'clip', 'gca', 'servux'):
             compile_probes(root, args.jar)
         for case in modes:
             if case == 'clip':

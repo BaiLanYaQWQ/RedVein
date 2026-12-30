@@ -1,4 +1,4 @@
-"""Decoder for the NBT values used by Carpet commands and rule synchronization."""
+"""Decoder for the NBT values used by Carpet and Servux verification."""
 from io import BytesIO
 from pathlib import Path
 import json
@@ -27,6 +27,11 @@ def read_tag(payload):
     def read(kind):
         if 1 <= kind <= 6:
             return number('bhiqfd'[kind - 1])
+        if kind in (7, 11, 12):
+            size = number('i')
+            if size < 0:
+                raise ValueError('Negative NBT array length')
+            return take(size) if kind == 7 else [number('i' if kind == 11 else 'q') for _ in range(size)]
         if kind == 8:
             return text()
         if kind == 9:
