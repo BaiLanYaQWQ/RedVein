@@ -7,9 +7,13 @@ import io.netty.handler.codec.EncoderException;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 
+import java.io.BufferedInputStream;
+import java.io.DataInputStream;
 import java.io.IOException;
+import java.util.zip.GZIPInputStream;
 
 /** Servux data frames use a four-byte length followed by named, gzip-compressed NBT. */
 public final class ServuxDataByteBuf {
@@ -32,8 +36,19 @@ public final class ServuxDataByteBuf {
 
     public static CompoundTag read(FriendlyByteBuf buffer, long maxUncompressedSize) {
         int length = length(buffer);
-        try (var stream = new ByteBufInputStream(buffer.readSlice(length))) {
-            return NbtIo.readCompressed(stream, new NbtAccounter(maxUncompressedSize, 512));
+        try (var stream = new ByteBufInputStream(buffer.readSlice(length));
+             var input = new DataInputStream(new BufferedInputStream(new GZIPInputStream(stream)))) {
+            // MaLiLib EmptyData is a single TAG_End, notably in MiniHUD's spawn and unsubscribe requests.
+            input.mark(1);
+            CompoundTag tag;
+            if (input.readUnsignedByte() == Tag.TAG_END) {
+                tag = new CompoundTag();
+            } else {
+                input.reset();
+                tag = NbtIo.read(input, new NbtAccounter(maxUncompressedSize, 512));
+            }
+            if (input.read() != -1) throw new DecoderException("Trailing Servux data");
+            return tag;
         } catch (IOException ex) {
             throw new DecoderException("Cannot read Servux data", ex);
         }

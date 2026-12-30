@@ -51,8 +51,8 @@ def compound(**fields):
 
 
 def compressed(tag):
-    # NbtIo.writeCompressed writes an empty root name, unlike network NBT.
-    data = gzip.compress(b'\x0a\0\0' + tag[1:], mtime=0)
+    # MaLiLib serializes an empty request as TAG_End. Nonempty compounds have an empty root name.
+    data = gzip.compress(b'\0' if tag == compound() else b'\x0a\0\0' + tag[1:], mtime=0)
     return struct.pack('>i', len(data)) + data
 
 
