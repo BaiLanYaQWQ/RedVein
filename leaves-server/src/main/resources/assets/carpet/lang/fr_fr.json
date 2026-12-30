@@ -490,6 +490,7 @@
   "rule.customPiglinBarteringTime.desc": "Durée d’admiration de l’or par les piglins en ticks. Utilisez -1 pour les 119 ticks habituels",
   "rule.turtleEggFastHatch.name": "Éclosion accélérée",
   "rule.turtleEggFastHatch.desc": "Les œufs de tortue sur le sable tentent de progresser d’un stade à chaque tick aléatoire",
+  "servux.paste.empty": "Aucune partie du schéma ne se trouve dans les couches sélectionnées.",
   "servux.paste.done": "Collage de « %s » en %s ms.",
   "servux.paste.creative": "Passez en mode Créatif pour coller un schéma.",
   "servux.paste.busy": "Un collage est déjà en cours.",

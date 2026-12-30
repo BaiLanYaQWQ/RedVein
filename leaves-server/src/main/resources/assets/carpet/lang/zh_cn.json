@@ -1467,6 +1467,7 @@
   "settings.command.tags": "分类",
   "settings.command.unknown_rule": "未知的规则选项",
   "settings.command.version": "版本",
+  "servux.paste.empty": "所选层内没有投影内容，未放置方块。",
   "servux.paste.done": "已粘贴投影“%s”，用时 %s 毫秒。",
   "servux.paste.creative": "请切换到创造模式再粘贴投影。",
   "servux.paste.busy": "已有投影正在粘贴，请等待完成。",

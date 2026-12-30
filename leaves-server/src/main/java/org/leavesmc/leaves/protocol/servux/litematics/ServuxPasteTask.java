@@ -45,6 +45,11 @@ final class ServuxPasteTask extends BukkitRunnable {
             return;
         }
         ServuxPasteTask task = new ServuxPasteTask(player, tags);
+        if (task.chunks.isEmpty()) {
+            ServuxLitematicsProtocol.sendPasteStatus(player, task.placement.getName(), 0, null);
+            message(player, "empty", NamedTextColor.YELLOW);
+            return;
+        }
         int interval = Math.clamp(tags.getIntOr("Interval", 1), 1, 20);
         task.runTaskTimer(MinecraftInternalPlugin.INSTANCE, 1, interval);
         active.put(player.getUUID(), task);

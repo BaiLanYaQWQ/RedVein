@@ -490,6 +490,7 @@
   "rule.customPiglinBarteringTime.desc": "Define quantos ticks um piglin admira o ouro. Use -1 para os 119 ticks habituais",
   "rule.turtleEggFastHatch.name": "Eclosão acelerada de tartarugas",
   "rule.turtleEggFastHatch.desc": "Ovos na areia tentam avançar um estágio a cada tick aleatório",
+  "servux.paste.empty": "Nenhuma parte do esquema está nas camadas selecionadas.",
   "servux.paste.done": "Projeção “%s” colada em %s ms.",
   "servux.paste.creative": "Mude para o modo criativo para colar uma projeção.",
   "servux.paste.busy": "Uma projeção já está sendo colada.",

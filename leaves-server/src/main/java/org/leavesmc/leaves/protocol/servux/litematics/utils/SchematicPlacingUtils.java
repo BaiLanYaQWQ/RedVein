@@ -131,10 +131,12 @@ public class SchematicPlacingUtils {
         final int startZ = posMin.getZ();
         final int endX = posMax.getX();
         final int endZ = posMax.getZ();
-        final int startY = 0;
-        final int endY = Math.abs(regionSize.getY()) - 1;
+        // Y is unaffected by rotation and mirroring. Account for both negative region sizes and clipped layers.
+        final int startY = bounds.minY() - origin.getY() - posMinRel.getY();
+        final int endY = bounds.maxY() - origin.getY() - posMinRel.getY();
         BlockPos.MutableBlockPos posMutable = new BlockPos.MutableBlockPos();
-        if (startX < 0 || startZ < 0 || endX >= container.getSize().getX() || endZ >= container.getSize().getZ()) {
+        if (startX < 0 || startY < 0 || startZ < 0 || endX >= container.getSize().getX()
+            || endY >= container.getSize().getY() || endZ >= container.getSize().getZ()) {
             return false;
         }
 
@@ -327,7 +329,7 @@ public class SchematicPlacingUtils {
             double z = pos.z + offZ;
             float[] origRot = new float[2];
 
-            if (!(x >= minX && x < maxX && z >= minZ && z < maxZ)) {
+            if (!(x >= minX && x < maxX && z >= minZ && z < maxZ) || !schematicPlacement.includesEntity(x, y, z)) {
                 continue;
             }
             CompoundTag tag = info.nbt().copy();

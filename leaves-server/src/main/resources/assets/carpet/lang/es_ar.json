@@ -490,6 +490,7 @@
   "rule.customPiglinBarteringTime.desc": "Ticks que un piglin admira el oro. Usá -1 para los 119 ticks habituales",
   "rule.turtleEggFastHatch.name": "Eclosión acelerada de tortugas",
   "rule.turtleEggFastHatch.desc": "Los huevos sobre arena intentan avanzar una etapa en cada tick aleatorio",
+  "servux.paste.empty": "Ninguna parte del esquema está en las capas seleccionadas.",
   "servux.paste.done": "Se pegó «%s» en %s ms.",
   "servux.paste.creative": "Cambiá al modo creativo para pegar un esquema.",
   "servux.paste.busy": "Ya se está pegando un esquema.",

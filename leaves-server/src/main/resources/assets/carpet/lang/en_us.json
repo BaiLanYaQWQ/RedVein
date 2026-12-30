@@ -1132,6 +1132,7 @@
   "rule.cakeBlockDropOnBreak.name": "Recover whole cakes",
   "rule.customPiglinBarteringTime.name": "Piglin bartering time",
   "rule.turtleEggFastHatch.name": "Faster turtle egg hatching",
+  "servux.paste.empty": "No part of the schematic is in the selected layers.",
   "servux.paste.done": "Pasted %s in %s ms.",
   "servux.paste.creative": "Switch to Creative mode to paste a schematic.",
   "servux.paste.busy": "A paste is already in progress.",

@@ -31,24 +31,27 @@ public class SchematicPlacement {
     private static final int MAX_SECTIONS = 65_536;
     private final Map<String, SubRegionPlacement> relativeSubRegionPlacements = new LinkedHashMap<>();
     private final Map<ChunkPos, Set<String>> regionsByChunk = new LinkedHashMap<>();
-    private Map<String, Box> enabledBoxes;
+    private final Map<String, Box> enabledBoxes = new LinkedHashMap<>();
+    private final PasteLayerRange layers;
     private final LitematicaSchematic schematic;
     private final BlockPos origin;
     private final String name;
     private Rotation rotation = Rotation.NONE;
     private Mirror mirror = Mirror.NONE;
 
-    private SchematicPlacement(LitematicaSchematic schematic, BlockPos origin, String name) {
+    private SchematicPlacement(LitematicaSchematic schematic, BlockPos origin, String name, PasteLayerRange layers) {
         this.schematic = schematic;
         this.origin = origin;
         this.name = name;
+        this.layers = layers;
     }
 
     public static SchematicPlacement createFromNbt(CompoundTag tags) {
         SchematicPlacement placement = new SchematicPlacement(
             LitematicaSchematic.readFromNBT(tags.getCompoundOrEmpty("Schematics")),
             NbtUtils.readBlockPosFromArrayTag(tags, "Origin"),
-            tags.getStringOr("Name", "")
+            tags.getStringOr("Name", ""),
+            PasteLayerRange.read(tags)
         );
         if (placement.origin == null) throw new IllegalArgumentException("Missing schematic origin");
         placement.mirror = Mirror.values()[tags.getIntOr("Mirror", 0)];
@@ -196,9 +199,10 @@ public class SchematicPlacement {
 
     // Index only enabled subregions. Two distant boxes must not force a scan of every chunk between them.
     private void indexRegions() {
-        enabledBoxes = getSubRegionBoxes(SubRegionPlacement.RequiredEnabled.PLACEMENT_ENABLED);
+        var regions = getSubRegionBoxes(SubRegionPlacement.RequiredEnabled.PLACEMENT_ENABLED);
+        if (regions.isEmpty()) throw new IllegalArgumentException("No enabled schematic regions");
         long remaining = MAX_SECTIONS;
-        for (Box region : enabledBoxes.values()) {
+        for (Box region : regions.values()) {
             BlockBox box = region.toVanilla();
             if (box == null) throw new IllegalArgumentException("Missing subregion bounds");
             ChunkPos min = ChunkPos.containing(box.min());
@@ -207,10 +211,17 @@ public class SchematicPlacement {
             long area = (long) (max.x() - min.x() + 1) * (max.z() - min.z() + 1);
             if (area > remaining / height) throw new IllegalArgumentException("Schematic exceeds the section limit");
             remaining -= area * height;
-            streamChunkPos(box).forEach(chunk ->
+            // Charge the full section budget before clipping. Only schedule chunks touched by the selection.
+            BlockBox selected = layers.clip(box);
+            if (selected == null) continue;
+            enabledBoxes.put(region.name(), new Box(selected.min(), selected.max(), region.name()));
+            streamChunkPos(selected).forEach(chunk ->
                 regionsByChunk.computeIfAbsent(chunk, key -> new LinkedHashSet<>()).add(region.name()));
         }
-        if (regionsByChunk.isEmpty()) throw new IllegalArgumentException("No enabled schematic regions");
+    }
+
+    public boolean includesEntity(double x, double y, double z) {
+        return layers.contains(x, y, z);
     }
 
     public Set<String> getRegionsTouchingChunk(int chunkX, int chunkZ) {
