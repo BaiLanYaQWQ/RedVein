@@ -79,6 +79,13 @@ def carpet_defaults(text):
     return result
 
 
+def check_hopper_setting(config, value):
+    # Leaves does not promise any order for sibling keys in this section.
+    block = re.search(r'(?m)^    hopper-counter:\n((?:      [^\n]*\n)+)', config.read_text(encoding='utf8'))
+    require(block and re.findall(r'(?m)^      enable: (\w+)$', block[1]) == [value],
+            f'hopperCounters did not persist as {value} in {config.name}')
+
+
 def extract_libraries(libraries, jar):
     # Use exactly the API, Minecraft classes and libraries from the tested artifact.
     libraries.mkdir()
@@ -459,8 +466,8 @@ settings:
             self.wait_for('redvein.yml: settings.', 15)
             self.console('carpet setDefault hopperCounters true')
             self.wait_for('hopperCounters = true', 15)
-        require('    hopper-counter:\n      enable: true' in current.read_text()
-                and not legacy.exists(), 'Shared rule saved in the wrong file')
+        check_hopper_setting(current, 'true')
+        require(not legacy.exists(), 'Saving a shared rule recreated the legacy file')
         upper = self.directory / 'Leaves.yml'
         current.rename(upper)
         with self.boot('capitalized'):
@@ -481,11 +488,22 @@ settings:
             self.console('leaves config misc.server-mod-name')
             self.wait_for('Config misc.server-mod-name value is CustomRSC', 15)
         settings = current.read_bytes()
-        for alias in ('leaves', 'redvein'):
-            with self.boot(alias, arguments=('--' + alias + '-settings', 'instance.yml')):
+        for alias, source, selected in (('leaves', 'Leaves.yml', 'redvein.yml'), ('redvein', 'instance.yml', 'instance.yml')):
+            folder = self.directory / 'instances' / alias
+            relative = f'instances/{alias}/{source}'
+            self.write(relative, 'config-version: 6\nsettings:\n  misc:\n    server-mod-name: InstanceA\n')
+            with self.boot(alias, arguments=('--' + alias + '-settings', relative)):
                 self.console('redvein config misc.server-mod-name')
-                self.wait_for('Config misc.server-mod-name value is RedVein', 15)
-            require((self.directory / 'instance.yml').is_file(), f'{alias} explicit config missing')
+                self.wait_for('Config misc.server-mod-name value is InstanceA', 15)
+                self.console('carpet hopperCounters')
+                self.wait_for(selected + ': settings.', 15)
+                self.console('carpet setDefault hopperCounters true')
+                self.wait_for('hopperCounters = true', 15)
+                self.console('redvein reload')
+                self.wait_for('RedVein config reload complete', 15)
+            require(set(folder.glob('*.yml')) == {folder / selected}, f'{alias} selected the wrong file')
+            check_hopper_setting(folder / selected, 'true')
+            require(selected in (folder / 'carpet/general.yml').read_text(encoding='utf8'), 'Wrong shared rule header')
         require(legacy.read_bytes() == snapshot and current.read_bytes() == settings, 'A non-selected file changed')
         print('PASS leaves.yml and Leaves.yml migrations, shared rule restart, aliases, custom brand, file and CLI precedence', flush=True)
 
@@ -623,14 +641,10 @@ __command() -> 'rsc-app-alive';
 
     def check_saved_flags(self, value):
         rules = carpet_defaults((self.directory / 'carpet/general.yml').read_text(encoding='utf8'))
-        leaves = (self.directory / 'redvein.yml').read_text(encoding='utf8')
         for name in ('carpet.ctrlQCraftingFix', 'ams.testRule'):
             require(rules.get(name) == value, f'{name} did not persist as {value}')
         require(not any(key.endswith('.hopperCounters') for key in rules), 'Shared setting duplicated')
-        # Leaves does not promise any order for sibling keys in this section.
-        block = re.search(r'(?m)^    hopper-counter:\n((?:      [^\n]*\n)+)', leaves)
-        require(block and re.findall(r'(?m)^      enable: (\w+)$', block[1]) == [value],
-                f'hopperCounters did not persist as {value} in redvein.yml')
+        check_hopper_setting(self.directory / 'redvein.yml', value)
 
 
 def probe(main_class, name, extra=''):

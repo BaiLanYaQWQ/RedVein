@@ -12,7 +12,7 @@
 | 26.3 内置 | 3 | `ctrlQCraftingFix`、`cauldronBlockItemInteractFix`、`minecartFullDropBackport` 两种取值下都保留原版修复 |
 | AMS 测试 | 1 | `testRule` 可临时更改、设为默认值、同步及重置，不改变游戏行为 |
 
-核心 `3747f8b` 沿用这 494 项配置。[逐项测试记录](../logs/carpet-gca-rules.tsv)列出改值及还原，游戏行为见[验证清单](carpet-验证清单.md)。`/player` 的 [GCA 背包](../server/部署说明.md#gca-假人背包)与 `/bot` 各自保存开关。语言规则也控制[更新抑制告警](../server/部署说明.md#更新抑制与切门)。[Servux](../server/部署说明.md#servux-与投影粘贴)由 `redvein.yml` 中的 `settings.protocol.servux` 单独控制，不计入 Carpet 规则数。
+RedVein `b2a3c87` 的[逐项测试记录](../logs/redvein-26.3-rules.tsv)列出 494 项配置的改值及还原，游戏行为见[验证清单](carpet-验证清单.md)。`/player` 的 [GCA 背包](../server/部署说明.md#gca-假人背包)与 `/bot` 各自保存开关。语言规则也控制[更新抑制告警](../server/部署说明.md#更新抑制与切门)。[Servux](../server/部署说明.md#servux-与投影粘贴)由 `redvein.yml` 中的 `settings.protocol.servux` 单独控制，不计入 Carpet 规则数。
 
 ## 特殊项（4）
 

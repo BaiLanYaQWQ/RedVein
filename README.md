@@ -46,7 +46,7 @@ RedVein 是我给自己的 **RSC 生电服** 维护的 Minecraft **26.3** 服务
 
 玩家直接运行 `/carpet <规则名> <值>` 默认临时生效。确认机器工作正常后，在聊天中点击「永久更改」，也可用 `/carpet setDefault <规则名> <值>`。菜单点选直接保存。
 
-[部署说明](rsc/server/部署说明.md) · [规则索引](rsc/notes/Carpet规则索引.md) · [上版逐项改值记录](rsc/logs/carpet-gca-rules.tsv) · [本版验收](rsc/logs/redvein-26.3-checks.log) · [分发包 SHA-256](rsc/logs/redvein-26.3-sha256.txt) · [交接文档](rsc/交接文档.md)
+[部署说明](rsc/server/部署说明.md) · [规则索引](rsc/notes/Carpet规则索引.md) · [本版逐项改值记录](rsc/logs/redvein-26.3-rules.tsv) · [本版验收](rsc/logs/redvein-26.3-checks.log) · [分发包 SHA-256](rsc/logs/redvein-26.3-sha256.txt) · [交接文档](rsc/交接文档.md)
 
 ## 用 Servux 粘贴投影
 

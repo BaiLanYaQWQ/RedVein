@@ -33,7 +33,7 @@ python3 -B rsc/verify.py --mode all --eula-file ../rsc-test/eula.txt --keep
 
 | `--mode` | 检查范围 |
 | --- | --- |
-| `brand` | 自动迁移 `leaves.yml` 和 `Leaves.yml`、跨重启共享设置、已有新文件优先、命令别名、CLI 自定义路径 |
+| `brand` | 自动迁移 `leaves.yml` 和 `Leaves.yml`、跨重启共享设置、已有新文件优先、命令别名、子目录迁移、CLI 自定义路径和重载 |
 | `full` | 空目录初启、487 项独立配置、共享设置、插件 API、权限、协议、菜单、完整 Scarpet 和冷重启 |
 | `legacy` | 保留的受限解释器与只读脚本 |
 | `hidden` | Org 隐藏功能、903 组规则标识与客户端权限 |
