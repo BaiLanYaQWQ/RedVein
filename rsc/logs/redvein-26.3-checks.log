@@ -64,3 +64,242 @@ PASS zh_tw 1540 strings, 140 UI keys, 494 covered rules
 PASS en_us 102 Org action messages
 PASS zh_cn 102 Org action messages
 PASS zh_tw 102 Org action messages
+
+整包验收
+--------
+PASS verify.py --mode all --servux-mods    15 组全部通过，50 次启动均记录了 RedVein 26.3-DEV-main@b2a3c87 和 Done。
+PASS 另用 --mode brand 重跑 6 次，增加 --leaves-settings 迁移子目录旧文件、--redvein-settings 自定义名称、重载与共享规则写回检查。
+     主目录的两份配置逐字节不变。测试脚本按 hopper-counter 下的 enable 值断言，无需特定的 YAML 键顺序。
+PASS 494 项客户端配置逐一改值、核对与恢复，三阶段共 1000 条命令。491 项当次还原，其余三项在重启后核对并还原。
+     配置文件、取值、隐藏状态和协议标识详见 redvein-26.3-rules.tsv。此表记录配置和协议测试。行为测试见下方与验证清单。
+PASS 真实 26.3 协议客户端打开 /player 假人菜单，同时用两种语言查看。核对六语按钮、实际攻击、挖掘、停止、使用和末影控制。
+PASS Servux 使用发布版 MaLiLib、Litematica 和 MiniHUD 编解码器。核对村庄、HUD、跨区块投影、选择渲染层与未选容器物品保护。
+PASS CLI 启动、发行包内层校验、版本与协议、假人和脚本。GitHub Actions 在本仓库未启用，以下均为本地结果。
+
+运行顺序与关键日志（省略临时路径、端口和时间）
+--------------------------------------------
+PASS bundled plugin API references and language files
+PASS compiled probes against the bundler
+BOOT brand/upgrade
+BOOT brand/capitalized
+BOOT brand/restart
+BOOT brand/both
+BOOT brand/leaves
+BOOT brand/redvein
+PASS leaves.yml and Leaves.yml migrations, shared rule restart, aliases, custom brand, file and CLI precedence
+PASS brand
+BOOT full/cold
+PASS empty world, all 487 independent defaults, clean shutdown
+BOOT full/probes
+PASS Paper startup, config, API, rule inventory, fake players and in-world probes
+PASS compat_log-CarpetTester-logs
+PASS compat_log-CarpetTester-tick
+PASS compat_log-CarpetTester-tis
+PASS batch2wire-CarpetTester-protocol
+PASS batch2wire-CarpetTester-commands
+PASS batch2wire-CarpetTester-gate
+PASS batch2wire-CarpetGuest-protocol
+PASS batch2wire-CarpetGuest-commands
+PASS batch2wire-CarpetGuest-scriptwire
+PASS batch2wire-CarpetTester-scriptfull
+PASS batch2wire-CarpetTester-scriptwire
+PASS batch2wire-CarpetTester-saveclick
+PASS batch2wire-CarpetTester-playerhelp
+PASS compat_ams
+PASS compat_scarpet_sessions
+PASS compat_scarpet_dimensions
+PASS compat_scarpet_lifecycle
+PASS compat_scarpet_bundled
+PASS compat_scarpet_lock
+PASS compat_scarpet_actors
+PASS compat_scarpet-events
+PASS compat_scarpet-decisions
+PASS compat_scarpet-interactions
+PASS compat_scarpet-explosions
+PASS compat_scarpet-damage
+PASS compat_scarpet-vetoes
+PASS compat_fake_shadow
+PASS batch2wire-UpdateTester-updates
+PASS batch2wire-UpdateTester-pistons
+PASS batch2wire-UpdateTester-redstone
+PASS batch2wire-UpdateTester-containers
+PASS batch2wire-UpdateTester-effects
+PASS batch2wire-CarpetGuest-scriptguest
+PASS batch2wire-CarpetTester-menu
+PASS batch2wire-CarpetTester-languages
+BOOT full/save
+BOOT full/restore
+PASS batch2wire-CarpetGuest-ruleflags
+PASS app data, immediate stop and cold restart, client sync and reset of both config stores
+PASS full
+BOOT legacy/probes
+PASS Paper startup, config, API, rule inventory, fake players and in-world probes
+PASS batch2wire-CarpetTester-script
+PASS batch2wire-CarpetTester-scriptworld
+PASS batch2wire-CarpetTester-scriptenvironment
+PASS batch2wire-CarpetTester-scriptentities
+PASS batch2wire-CarpetTester-scriptscores
+PASS legacy
+BOOT hidden/probes
+PASS Paper startup, config, API, rule inventory, fake players and in-world probes
+PASS batch2wire-CarpetTester-protocol
+PASS batch2wire-CarpetTester-commands
+PASS batch2wire-CarpetGuest-protocol
+PASS batch2wire-CarpetGuest-commands
+PASS compat_log-CarpetTester-path
+PASS compat_fake_bedrock
+PASS batch2wire-CarpetTester-menu
+PASS batch2wire-CarpetTester-languages
+PASS hidden
+BOOT owner/events
+PASS compat_counter_events
+PASS compat_counter_owner---observers---checkpoint
+BOOT owner/permissions
+PASS compat_counter_owner---resume
+PASS owner
+BOOT aliases/aliases
+PASS compat_fake_org_wire
+PASS compat_org_selectors
+PASS compat_fake_relogin
+BOOT possession/reentry
+PASS compat_log_possession
+BOOT shadow/conflict
+PASS compat_fake_shadow
+PASS bots
+BOOT gca/menus
+PASS compat_gca_wire
+PASS gca
+BOOT suppression/portal
+PASS compat_suppression_wire
+PASS AMS and TIS portal cuts, six languages, silent and log-only modes
+BOOT suppression/wrappers
+[SuppressionTest] [SUPPRESSION] PASS wrapped packet and world tick, events once, watchdog, unrelated error, subsequent ticks
+PASS suppression
+BOOT servux/defaults
+PASS compat_servux_wire
+BOOT servux/disabled
+PASS compat_servux_wire-disabled
+BOOT servux/village
+PASS compat_servux_wire-village
+PASS requests and layer selection encoded by published client jars
+BOOT servux/published
+PASS compat_servux_wire-published
+PASS litematics v2 servux-fabric-26.3-redvein-26.3-DEV-b2a3c87
+PASS entity_data v2 servux-fabric-26.3-redvein-26.3-DEV-b2a3c87
+PASS hud_metadata v3 servux-fabric-26.3-redvein-26.3-DEV-b2a3c87
+PASS structures v3 servux-fabric-26.3-redvein-26.3-DEV-b2a3c87
+PASS MiniHUD village pieces 106
+PASS MiniHUD spawn, seed withheld, mob caps and TPS
+PASS Litematica remaining chunks, Chinese name, selected layer and completion
+PASS Litematica simple and bulk plus MiniHUD entity data, each with seven gold ingots
+PASS servux
+BOOT rules/roundtrip
+[CarpetRestart] [RESTART] PASS roundtrip new=27 existing=27 autoload=true minecart=OldMinecartBehavior
+PASS compat_rule_sweep-roundtrip
+BOOT rules/loaded
+[CarpetRestart] [RESTART] PASS loaded new=54 existing=54 autoload=false minecart=NewMinecartBehavior
+PASS compat_rule_sweep-loaded
+BOOT rules/restored
+[CarpetRestart] [RESTART] PASS restored new=27 existing=54 autoload=true minecart=OldMinecartBehavior
+PASS compat_rule_sweep-restored
+PASS rules
+BOOT clock/timing
+[CarpetClock] [CLOCK] PASS empty world entity sweep, pause, resume and fresh timeout
+[CarpetClock] [CLOCK] PASS current-tick tasks and opportunistic chunk work
+PASS clock
+BOOT gameplay/actions
+[CarpetActions] [ACTIONS] PASS farmland, plugin veto, breeding cooldown, juvenile age and void trading
+[CarpetActions] [ACTIONS] PASS creative and survival chest breaking, actual content drops
+[CarpetActions] [ACTIONS] PASS anvil cutoff, smithing upgrade and trim consumption in all three modes
+[CarpetActions] [ACTIONS] PASS observer pulse scheduling, sneak bypass, charge count and flint durability
+[ACTIONS] PASS knockback stick, curse isolation and unrestricted /enchant
+[ACTIONS] PASS deterministic tame roll, creative-only override and plugin veto
+[ACTIONS] PASS villager healing and shared cure discounts without sharing penalties
+[ACTIONS] PASS persistent and ordinary peaceful despawn, zombie villager conversion
+[ACTIONS] PASS horizontal beacon expansion, height and spectator exclusion
+[ACTIONS] PASS dry Riptide start, launch and actual motion
+[ACTIONS] PASS charged creeper player heads, profile, Paper veto and skull limit
+[ACTIONS] PASS phantom loot, full and worn elytra, no double drop
+[ACTIONS] PASS jeb_ sheep wool colors, quantities, exact name and rollback
+[ACTIONS] PASS angry piglin kill credit and timeout
+[ACTIONS] PASS dragon death sequence, head budget and actual item
+[ACTIONS] PASS dragon terrain damage and explosion veto
+[ACTIONS] PASS spike reconstruction, crystal-only and initial terrain generation
+[ACTIONS] PASS first and subsequent eggs, plugin cancellation, Paper override and repeated exit portal search
+[ACTIONS] PASS out-of-order chat feedback, other errors and connection retention
+[ACTIONS] PASS native explosion and chest event packet ranges, strict boundaries and zero radius
+[ACTIONS] PASS Wither spawn and End portal global sound packets, explosion and portal preserved
+[ACTIONS] PASS stationary path timeout, game ticks vs milliseconds and live clock changes
+[ACTIONS] PASS valid zombie in loaded non-entity-ticking chunk survives only under lazy-chunk retention
+[ACTIONS] PASS dimension-specific and global fakePeace filters with live monster spawn rounds
+[ACTIONS] PASS natural spawn packs and local/global mobcap charges across an overspawning toggle
+[ACTIONS] PASS vanilla phantom spawner, capped and available populations, alerts and plugin veto
+[ACTIONS] PASS in-memory crash metadata for report head, category, throwable and cause chain
+[ACTIONS] PASS both block position warning switches, mismatched dig abort and log restoration
+[ACTIONS] PASS named mob death records, Spigot switch, death messages and cleanLogs rollback
+[ACTIONS] PASS optimized TNT priority changes custom-calculator blast damage while retaining its veto
+[ACTIONS] PASS micro timing emits block replacements at the selected world timer or player action boundary
+[ACTIONS] PASS projectile visualization feedback, start and Hit spawn packets and disabled marker cleanup
+[ACTIONS] PASS rail skipping, guarded suppression (Leaves, AMS and yeet), barrier rearming, real shulker comparator CCE and redstone dust order
+[CarpetActions] [ACTIONS] PASS Scarpet store suggestions, disable and replacement with isolated cached trees
+[ACTIONS] PASS mounted boat climbs a full block only with climbingBoat
+[ACTIONS] PASS Silk Touch turtle eggs, actual drops and remaining clutches
+[ACTIONS] PASS boost and leash release across Leaves, AMS and strongLeash
+[ACTIONS] PASS End exit destination and portal sound/ticket callback selection
+[CarpetActions] [ACTIONS] PASS portal creation permissions, plugin cancellation and existing portal reuse
+[ACTIONS] PASS chunkTickSpeed 0/1/3/1 moisture events 0/5/15/5
+[ACTIONS] PASS tileTickLimit 1/2/default drained six scheduled lamps in 6/3/1 active ticks
+[ACTIONS] PASS long-range sensor before unload, inactive while unloaded and restored on reload
+[ACTIONS] PASS all interactions
+PASS compat_rule_status
+PASS compat_rule_commands
+PASS compat_rule_sessions
+PASS confirmed player stop and clean shutdown
+PASS gameplay
+BOOT string/water
+[StringFarmTest] [STRING] PASS twin waterlogged trapdoors, shears, natural ticks, off/Leaves/AMS, drops N/S/W/E [22, 4, 22, 4]
+PASS string
+BOOT legacy-bot/save
+PASS legacy bot save
+BOOT legacy-bot/verify
+PASS legacy bot verify
+BOOT mail/save
+PASS mail draft save
+BOOT mail/verify
+PASS mail draft verify
+BOOT mail/recheck
+PASS mail draft recheck
+BOOT inventory/inventorySave
+PASS mail draft inventorySave
+BOOT inventory/inventoryVerify
+PASS mail draft inventoryVerify
+BOOT inventory/inventoryRecheck
+PASS mail draft inventoryRecheck
+BOOT item-shadows/shadowSave
+PASS mail draft shadowSave
+BOOT item-shadows/shadowVerify
+PASS mail draft shadowVerify
+BOOT item-shadows/shadowRecheck
+PASS mail draft shadowRecheck
+BOOT item-shadows/shadowConflict
+PASS mail draft shadowConflict
+BOOT menu-drops/dropSave
+PASS mail draft dropSave
+BOOT menu-drops/dropVerify
+PASS mail draft dropVerify
+BOOT menu-drops/dropRecheck
+PASS mail draft dropRecheck
+BOOT menu-backup/dropBackupSave
+PASS mail draft dropBackupSave
+BOOT menu-backup/dropBackupVerify
+PASS mail draft dropBackupVerify
+PASS storage
+BOOT clip/cold
+PASS empty world, all 487 independent defaults, clean shutdown
+BOOT clip/enabled
+PASS batch2wire-CarpetGuest-protocol
+PASS start.sh initial defaults and opt-in restart, Scarpet, fake player and guest protocol
+BOOT clip/release
+PASS batch2wire-CarpetGuest-protocol
+PASS matching Leavesclip, installed server, settings, Scarpet, fake player and guest protocol
+PASS clip
