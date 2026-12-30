@@ -341,12 +341,25 @@ anticheat:
     def check(self):
         if self.case == 'full':
             self.cold_start()
-        if self.case == 'gca':
-            # Exercise the normal /player path with only Carpet enabled. No test plugin or /bot settings.
-            self.write('gca-test-only', 'disposable')
+        if self.case in ('gca', 'suppression'):
+            # Exercise normal packets with only Carpet enabled. No test plugin or /bot settings.
+            self.write(self.case + '-test-only', 'disposable')
             self.write('leaves.yml', 'settings:\n  protocol:\n    leaves-carpet-support: true\n')
-            with self.boot('menus'):
-                self.client('compat_gca_wire')
+            with self.boot('menus' if self.case == 'gca' else 'portal'):
+                self.client('compat_' + self.case + '_wire')
+                if self.case == 'suppression':
+                    log = self.check_log()
+                    for block, expected in (('OBSIDIAN', 1), ('POWERED_RAIL', 3), ('REDSTONE_WIRE', 5)):
+                        require(log.count(f'An SOE update suppression was triggered from {block} at '
+                                          '[x:10,y:163,z:9] in minecraft:overworld by CarpetTester') == expected,
+                                f'Wrong suppression log count for {block}')
+                    print('PASS portal cut, six languages, silent and log-only modes', flush=True)
+            if self.case == 'suppression':
+                install_plugin(self.directory, probe('CompatSuppressionTest', 'SuppressionTest'))
+                with self.boot('wrappers', ['-Dcarpet.test.suppression=true']):
+                    self.wait_for('[SUPPRESSION] PASS wrapped packet and world tick', timeout=45)
+                    require('An IAE update suppression was triggered' not in self.check_log(), 'Silence mode logged warnings')
+                    print(next(line for line in self.check_log().splitlines() if '[SUPPRESSION] PASS' in line), flush=True)
             return
         self.configure()
         if self.case == 'string':
@@ -588,10 +601,12 @@ def clip_check(root, args):
 
 
 def main():
+    cases = ['full', 'legacy', 'hidden', 'owner', 'bots', 'gca', 'suppression', 'rules', 'clock',
+             'gameplay', 'string', 'storage', 'clip']
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--jar', type=Path, default=BUNDLE, help='built Leaves bundler jar')
     parser.add_argument('--eula-file', type=Path, required=True, help='existing accepted test server eula.txt')
-    parser.add_argument('--mode', choices=['full', 'legacy', 'hidden', 'owner', 'bots', 'gca', 'rules', 'clock', 'gameplay', 'string', 'storage', 'clip', 'all'], default='full')
+    parser.add_argument('--mode', choices=[*cases, 'all'], default='full')
     parser.add_argument('--clip', type=Path, help='built Leavesclip for --mode clip or --mode all')
     parser.add_argument('--mojang-server', type=Path, help='local Mojang 26.3 jar (default: paperweight cache)')
     parser.add_argument('--keep', action='store_true', help='keep the private temporary worlds and all logs on success')
@@ -604,11 +619,11 @@ def main():
     root = Path(tempfile.mkdtemp(prefix='rsc-leaves-check-'))
     print(f'Sandbox {root}', flush=True)
     try:
-        modes = ['full', 'legacy', 'hidden', 'owner', 'bots', 'gca', 'rules', 'clock', 'gameplay', 'string', 'storage', 'clip'] if args.mode == 'all' else [args.mode]
+        modes = cases if args.mode == 'all' else [args.mode]
         run_logged([sys.executable, '-B', TEST / 'check_languages.py'], root / 'translations.log', cwd=REPO)
         run_logged([sys.executable, '-B', RSC / 'check_reference.py', '--jar', args.jar], root / 'bundle-api.log', cwd=REPO)
         print('PASS bundled plugin API references and language files', flush=True)
-        if modes not in (['owner'], ['clip'], ['gca']):
+        if args.mode not in ('owner', 'clip', 'gca'):
             compile_probes(root, args.jar)
         for case in modes:
             if case == 'clip':

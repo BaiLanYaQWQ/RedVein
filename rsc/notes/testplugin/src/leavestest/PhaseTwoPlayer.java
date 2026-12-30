@@ -14,12 +14,17 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
 
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /** A single-tick player fixture: Paper rejects untracked players and Leaves skips bot events. */
 final class PhaseTwoPlayer {
     private PhaseTwoPlayer() {}
 
     static ServerPlayer create(ServerLevel level, String name, BlockPos target) {
+        return create(level, name, target, null);
+    }
+
+    static ServerPlayer create(ServerLevel level, String name, BlockPos target, Consumer<Exception> errors) {
         var server = level.getServer();
         var profile = new GameProfile(UUID.randomUUID(), name);
         var player = new ServerPlayer(server, level, profile, ClientInformation.createDefault());
@@ -29,6 +34,10 @@ final class PhaseTwoPlayer {
             @Override public boolean isConnected() { return true; }
             @Override public boolean isMemoryConnection() { return false; }
         }, player, CommonListenerCookie.createInitial(profile, false)) {
+            @Override public void onPacketError(Packet packet, Exception cause) {
+                if (errors != null) errors.accept(cause);
+                else super.onPacketError(packet, cause);
+            }
             @Override public boolean hasClientLoaded() { return true; }
             @Override public void send(Packet<?> packet, ChannelFutureListener listener) {}
         };
