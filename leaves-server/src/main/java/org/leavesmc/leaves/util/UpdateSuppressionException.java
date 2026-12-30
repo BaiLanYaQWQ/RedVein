@@ -12,6 +12,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.leavesmc.leaves.LeavesLogger;
 import org.leavesmc.leaves.bot.ServerBot;
+import org.leavesmc.leaves.carpet.CarpetUpdateSuppression;
+import org.leavesmc.leaves.carpet.config.modules.GeneralCompatConfig;
 import org.leavesmc.leaves.event.player.UpdateSuppressionEvent;
 
 import java.util.ArrayList;
@@ -68,15 +70,17 @@ public class UpdateSuppressionException extends RuntimeException {
 
     public void consume() {
         submitEvent();
-        String mode = org.leavesmc.leaves.carpet.config.modules.GeneralCompatConfig.amsUpdateSuppressionCrashFix;
+        String mode = GeneralCompatConfig.amsUpdateSuppressionCrashFix;
         if ("silence".equals(mode)) return;
         String detail = getMessage();
         LeavesLogger.LOGGER.info(detail);
         if ("true".equals(mode)) {
             var server = net.minecraft.server.MinecraftServer.getServer();
             if (server != null && server.getPlayerList() != null) {
-                var warning = net.minecraft.network.chat.Component.literal(detail).withStyle(net.minecraft.ChatFormatting.YELLOW);
-                for (var recipient : server.getPlayerList().getPlayers()) recipient.sendSystemMessage(warning);
+                // Keep the exception text stable for logs and plugins. Chat follows each viewer.
+                for (var recipient : server.getPlayerList().getPlayers()) {
+                    recipient.sendSystemMessage(CarpetUpdateSuppression.warning(recipient, getTypeName(), source, pos, level, player));
+                }
             }
         }
     }
