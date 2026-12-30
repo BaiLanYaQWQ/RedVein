@@ -268,7 +268,7 @@ def test_tis():
         rule("tiscmNetworkProtocol", "true")
         check("speedtest ping 1", "Client does not support")
         tis_payload("hi", tis_compound(tis_string("platform_name", "loopback"), tis_string("platform_version", "1")))
-        await_packet("hello", utf("platform_name"), utf("Leaves"), utf("platform_version"))
+        await_packet("hello", utf("platform_name"), utf("RedVein"), utf("platform_version"))
         await_packet("supported_c2s_packets", utf("hi"), utf("speed_test_upload_payload"), utf("speed_test_ping"))
         capabilities = ["mspt_metrics_sample", "speed_test_download_payload", "speed_test_upload_request",
                         "speed_test_ping", "speed_test_abort"]

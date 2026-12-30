@@ -161,7 +161,7 @@ class Client:
         key = ('servux:' + channel, 1)
         response = read_tag(self.wait(lambda k, raw: k == key, key))
         assert response['id'] == key[0] and response['name'] == name and response['servux'], response
-        assert response['version'] == version and response['servux'].startswith('servux-fabric-'), response
+        assert response['version'] == version and response['servux'].startswith('servux-fabric-26.3-redvein-26.3-'), response
         print('PASS metadata', channel, version, response)
         return response
 

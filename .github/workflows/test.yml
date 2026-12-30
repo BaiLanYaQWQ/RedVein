@@ -1,46 +1,53 @@
-name: Leaves Test CI
+name: RedVein CI
 
 on:
   push:
-    branches-ignore: [ master ]
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Get repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Get JDK 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: "25"
           distribution: "zulu"
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
         with:
           add-job-summary: never
           cache-read-only: false
       - name: Setup Git Config
         run: |
-          git config --global user.email "ci-test@leavesmc.org"
-          git config --global user.name "LeavesMC Test CI"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "RedVein CI"
       - name: Apply Patches
         run: ./gradlew applyAllPatches
       - name: Create Leavesclip Jar
         run: ./gradlew createLeavesclipJar
-      - name: Move Jar
+      - name: Verify RedVein archive and name the CI artifact
         run: |
           prop() {
             awk -F= -v key="$1" '$1 == key { val = $2; sub(/[[:space:]]*#.*$/, "", val); gsub(/^[[:space:]]+|[[:space:]]+$/, "", val); print val }' gradle.properties
           }
-          
-          jarName="leaves-$(prop mcVersion).jar"
-          mv leaves-server/build/libs/leaves-leavesclip-"$(prop version)".jar "$jarName"
+
+          jarName="redvein-$(prop mcVersion).jar"
+          mv leaves-server/build/libs/redvein-leavesclip-"$(prop version)".jar "$jarName"
+          unzip -p "$jarName" META-INF/versions.list | grep -F "$(prop mcVersion)/$jarName"
+          unzip -p leaves-server/build/libs/leaves-server-"$(prop version)".jar META-INF/MANIFEST.MF | grep -F 'Brand-Name: RedVein'
           echo "jar=$jarName" >> "$GITHUB_ENV"
       - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ${{ env.jar }}
           path: ${{ env.jar }}

@@ -31,8 +31,10 @@ while True:
  if i==3:threshold=read(b);compress=True
  elif i==2:send(3);break
  else:raise ValueError((i,b.read(130)))
+brand=None
 while True:
  i,b=recv()
+ if i==1 and b.read(read(b))==b'minecraft:brand':brand=b.read(read(b)).decode()
  if i==15:send(7,b'\0')
  if i==4:send(4,b.read())
  if i==2:raise ValueError(b.read(200))
@@ -56,6 +58,9 @@ if sys.argv[3] in ('protocol','languagewire','commands','gate','scriptwire','rul
     c=b.read(read(b))
     if c==b'carpet:hello':return b.read()
  hi=packet();assert b'69' in hi,hi[:100];print('HI',hi)
+ if sys.argv[3]=='protocol':
+  assert brand=='RedVein' and b'carpet-redvein-26.3-' in hi,(brand,hi[:100])
+  print('PASS minecraft:brand and carpet:hello',brand)
  from carpet_wire import read_tag,check_rules
  if sys.argv[3]=='languagewire':send(ids['SERVERBOUND_CLIENT_INFORMATION'],client_info('pt_br'))
  # A request without a completed handshake must never execute.
