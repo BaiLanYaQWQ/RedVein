@@ -96,7 +96,7 @@ public final class CarpetFakeMenus {
             layout = target instanceof ServerBot && GeneralCompatConfig.playerCommandOpenPlayerInventoryGcaStyle
                 ? Layout.GCA : Layout.INVENTORY;
         }
-        var title = layout == Layout.ENDER_PANEL ? CarpetGcaView.enderTitle(viewer, target) : CarpetGcaView.playerTitle(viewer, target);
+        var title = layout == Layout.ENDER_PANEL ? CarpetGcaView.enderTitle(viewer, target) : CarpetGcaView.playerTitle(target);
         return viewer.openMenu(new SimpleMenuProvider((id, inv, ignored) ->
             new PlayerMenu(id, inv, target, access, new Contents(viewer, target,
                 ender ? target.getEnderChestInventory() : target.getInventory(), layout)), title)).isPresent();
@@ -223,7 +223,12 @@ public final class CarpetFakeMenus {
                     slots.set(i, locked(old));
                 } else if (contents.backing instanceof Inventory && mapped >= 36 && mapped < 40) {
                     EquipmentSlot equipment = Inventory.EQUIPMENT_SLOT_MAPPING.get(mapped);
-                    var armor = new ArmorSlot(contents, target, equipment, i, old.x, old.y, null);
+                    var armor = new ArmorSlot(contents, target, equipment, i, old.x, old.y, null) {
+                        @Override public void setByPlayer(ItemStack stack, ItemStack previous) {
+                            // Defer equipment callbacks until the slot and cursor changes are committed.
+                            set(stack);
+                        }
+                    };
                     armor.index = i;
                     slots.set(i, armor);
                 }
@@ -262,7 +267,7 @@ public final class CarpetFakeMenus {
         }
 
         @Override public void clicked(int index, int button, ContainerInput type, Player player) {
-            if (!stillValid(player)) return;
+            if (viewer.containerMenu != this || !stillValid(player)) return;
             if (index >= 0 && index < contents.getContainerSize() && contents.nativeSlot(index) < 0) {
                 if (contents.controls != null && (contents.layout == Layout.GCA
                         || type == ContainerInput.PICKUP && getCarried().isEmpty())) {
@@ -271,12 +276,25 @@ public final class CarpetFakeMenus {
                 }
                 return;
             }
+            if (!(contents.backing instanceof Inventory inventory)) {
+                super.clicked(index, button, type, player);
+                return;
+            }
+            ItemStack[] before = new ItemStack[4];
+            for (int i = 0; i < before.length; i++) before[i] = inventory.getItem(39 - i).copy();
             super.clicked(index, button, type, player);
-            if (!target.isRemoved()) target.detectEquipmentUpdates();
+            if (viewer.containerMenu != this || !stillValid(viewer)) return;
+            for (int i = 0; i < before.length; i++) {
+                ItemStack after = inventory.getItem(39 - i);
+                if (ItemStack.matches(before[i], after)) continue;
+                target.onEquipItem(Inventory.EQUIPMENT_SLOT_MAPPING.get(39 - i), before[i], after);
+                if (viewer.containerMenu != this || !stillValid(viewer)) return;
+            }
+            target.detectEquipmentUpdates();
         }
 
         @Override public ItemStack quickMoveStack(Player player, int index) {
-            if (!stillValid(player) || index < 0 || index >= slots.size() || !canDragTo(getSlot(index))
+            if (viewer.containerMenu != this || !stillValid(player) || index < 0 || index >= slots.size() || !canDragTo(getSlot(index))
                     || !getSlot(index).mayPickup(player)) return ItemStack.EMPTY;
             if (index < contents.getContainerSize() || contents.layout == Layout.ENDER) return super.quickMoveStack(player, index);
             Slot source = getSlot(index);

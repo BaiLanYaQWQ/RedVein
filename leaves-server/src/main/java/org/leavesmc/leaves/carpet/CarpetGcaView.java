@@ -86,7 +86,7 @@ final class CarpetGcaView {
         return Component.object(new PlayerSprite(profile, true)).withStyle(ChatFormatting.WHITE).append(" ").append(name);
     }
 
-    static Component playerTitle(ServerPlayer viewer, ServerPlayer target) {
+    static Component playerTitle(ServerPlayer target) {
         var profile = target.getGameProfile();
         var resolved = profile == null ? ResolvableProfile.createUnresolved(target.getUUID()) : ResolvableProfile.createResolved(profile);
         return title(resolved, target.getDisplayName().copy());
