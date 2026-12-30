@@ -34,7 +34,7 @@ import static net.minecraft.commands.Commands.literal;
 
 /** Keep the original restricted command tree available alongside the opt-in protocol. */
 public final class CarpetScriptCommand {
-    // DedicatedServer loads leaves.yml after constructing the first command tree.
+    // DedicatedServer loads the server config after constructing the first command tree.
     // Do not hold on to dispatchers replaced by a data pack reload.
     private static final Map<CommandDispatcher<CommandSourceStack>, CommandBuildContext> TREES = new WeakHashMap<>();
     private static volatile boolean full;

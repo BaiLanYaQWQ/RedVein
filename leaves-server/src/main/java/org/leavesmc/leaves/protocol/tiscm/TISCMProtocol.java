@@ -31,7 +31,7 @@ public class TISCMProtocol implements LeavesProtocol {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static final String PROTOCOL_ID = "tiscm";
-    private static final String PLATFORM_NAME = "Leaves";
+    private static final String PLATFORM_NAME = org.leavesmc.leaves.RedVein.NAME;
     // Network acknowledgements run off-thread; immutable EnumSets are published as one unit.
     private static final Map<ServerPlayer, EnumSet<S2CPacket>> CLIENT_SUPPORTED_PACKETS =
             Collections.synchronizedMap(new IdentityHashMap<>());

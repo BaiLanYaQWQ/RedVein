@@ -6,6 +6,7 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.leavesmc.leaves.LeavesConfig;
 import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashSet;
@@ -48,8 +49,8 @@ record CarpetMenu(Player player, CarpetTranslations lang, @Nullable CommandSourc
             player.sendMessage(nav.build());
         }
         if (home) {
-            player.sendMessage(text("Leaves Carpet " + lang.tr("settings.command.version") + ": "
-                + Bukkit.getMinecraftVersion() + " · Phase 2 (" + lang.tr("menu.total") + ": "
+            player.sendMessage(text("RedVein Carpet " + lang.tr("settings.command.version") + ": "
+                + Bukkit.getMinecraftVersion() + " (" + lang.tr("menu.total") + ": "
                 + (CarpetRuleRegistry.availableNames().size() - 1) + ")  ", GRAY)
                 .append(link(languageLabel(), ROOT + " language")));
             player.sendMessage(text(lang.tr("settings.command.browse_categories") + ":", WHITE));
@@ -83,7 +84,7 @@ record CarpetMenu(Player player, CarpetTranslations lang, @Nullable CommandSourc
             // Use the canonical value, not the original command text. Clicking goes through
             // Brigadier again so permissions, validation and plugin vetoes are rechecked.
             String command = ROOT + " setDefault " + name + " " + format(value);
-            String file = CarpetConfigHooks.SHARED.containsKey(name) ? "leaves.yml" : "carpet/general.yml";
+            String file = CarpetConfigHooks.SHARED.containsKey(name) ? LeavesConfig.configFileName() : "carpet/general.yml";
             var save = text("[" + lang.tr("settings.command.change_permanently") + "]", AQUA)
                 .clickEvent(runCommand(command))
                 .hoverEvent(text(lang.tr("settings.command.change_permanently_tooltip", file), GRAY)
@@ -153,7 +154,7 @@ record CarpetMenu(Player player, CarpetTranslations lang, @Nullable CommandSourc
         if (!name.equals("removed")) {
             String shared = CarpetConfigHooks.SHARED.get(name);
             player.sendMessage(text(shared == null ? "carpet/general.yml: " + binding.path()
-                : "leaves.yml: settings." + shared, GRAY));
+                : LeavesConfig.configFileName() + ": settings." + shared, GRAY));
             var support = CarpetRuleRegistry.support(name);
             if (support != CarpetRuleRegistry.Support.GAMEPLAY) {
                 player.sendMessage(text(lang.tr(support.message), GRAY));

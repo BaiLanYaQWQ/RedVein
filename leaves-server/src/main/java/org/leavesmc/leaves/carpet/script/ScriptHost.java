@@ -17,7 +17,7 @@ import java.util.stream.Stream;
 public abstract class ScriptHost {
     private final Map<Long, Random> randomizers = new HashMap<>();
 
-    public static final Logger LOG = LoggerFactory.getLogger("Leaves Scarpet");
+    public static final Logger LOG = LoggerFactory.getLogger("RedVein Scarpet");
     public final Map<Value, Value> systemGlobals = new HashMap<>();
 
     public boolean strict;

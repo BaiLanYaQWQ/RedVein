@@ -12,7 +12,7 @@ public class ServuxProtocol {
     public static final Logger LOGGER = LoggerFactory.getLogger(PROTOCOL_ID.toUpperCase());
     // Masa clients check the compatibility prefix as well as the numeric channel version.
     public static final String SERVUX_STRING = "servux-fabric-" + ServerBuildInfo.buildInfo().minecraftVersionId()
-        + "-leaves-" + ServerBuildInfo.buildInfo().asString(ServerBuildInfo.StringRepresentation.VERSION_SIMPLE);
+        + "-redvein-" + ServerBuildInfo.buildInfo().asString(ServerBuildInfo.StringRepresentation.VERSION_SIMPLE);
 
     @Contract("_ -> new")
     public static Identifier id(String path) {

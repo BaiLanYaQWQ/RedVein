@@ -108,7 +108,11 @@ public final class CarpetTranslations {
     }
 
     String description(String name) {
-        return lookup("rule." + name + ".desc", CarpetRuleMetadata.get(name).description());
+        return configName(lookup("rule." + name + ".desc", CarpetRuleMetadata.get(name).description()));
+    }
+
+    private static String configName(String text) {
+        return text.contains("leaves.yml") ? text.replace("leaves.yml", LeavesConfig.configFileName()) : text;
     }
 
     void extra(String name, Consumer<String> output) {
@@ -117,10 +121,10 @@ public final class CarpetTranslations {
         String description = "rule." + name + ".desc";
         var source = strings.containsKey(description) || strings.containsKey(prefix + 0) ? strings : LANGUAGES.get(ENGLISH).strings;
         if (!source.containsKey(prefix + 0) && !source.containsKey(description)) {
-            CarpetRuleMetadata.get(name).extra().forEach(output);
+            CarpetRuleMetadata.get(name).extra().forEach(line -> output.accept(configName(line)));
             return;
         }
-        for (int i = 0; source.containsKey(prefix + i); i++) output.accept(source.get(prefix + i));
+        for (int i = 0; source.containsKey(prefix + i); i++) output.accept(configName(source.get(prefix + i)));
     }
 
     String category(String tag) {

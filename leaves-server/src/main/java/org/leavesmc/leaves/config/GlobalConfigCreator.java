@@ -34,7 +34,7 @@ public class GlobalConfigCreator {
         config.set("settings.protocol.xaero-map-server-id", 0);
 
         try {
-            File file = new File("leaves.yml");
+            File file = new File(org.leavesmc.leaves.RedVein.CONFIG);
             if (file.exists()) {
                 file.delete();
             }

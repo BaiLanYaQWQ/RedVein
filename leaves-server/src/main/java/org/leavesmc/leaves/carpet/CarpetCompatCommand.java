@@ -11,6 +11,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
+import org.leavesmc.leaves.LeavesConfig;
 import org.leavesmc.leaves.carpet.config.modules.GeneralCompatConfig;
 import org.leavesmc.leaves.command.CommandUtils;
 import org.leavesmc.leaves.command.RootNode;
@@ -158,7 +159,7 @@ public final class CarpetCompatCommand extends RootNode {
                 if (viewer == null) output.accept(key + " = " + format(value) + (CarpetRuleChanges.readOnly(key, source) ? " [" + lang.tr("menu.readOnly") + "]" : ""));
             }
             if (viewer != null) new CarpetMenu(viewer, lang, source).list(matches, filter, page, home);
-            else output.accept("RSC-Leaves Carpet: " + lang.tr("menu.summary", matches.size()));
+            else output.accept("RedVein Carpet: " + lang.tr("menu.summary", matches.size()));
             return matches.size();
         }
         if (name.equals("setDefault")) {
@@ -184,7 +185,7 @@ public final class CarpetCompatCommand extends RootNode {
             lang.extra(name, output);
             var options = CarpetRuleMetadata.options(name);
             if (!options.isEmpty()) output.accept(lang.tr("menu.options") + ": " + String.join(", ", options));
-            output.accept(CarpetConfigHooks.SHARED.containsKey(name) ? "leaves.yml: settings." + CarpetConfigHooks.SHARED.get(name)
+            output.accept(CarpetConfigHooks.SHARED.containsKey(name) ? LeavesConfig.configFileName() + ": settings." + CarpetConfigHooks.SHARED.get(name)
                 : CarpetRuleChanges.readOnly(name, source) ? lang.tr("menu.readOnly") : "carpet/general.yml: " + binding.path()
                 + (binding.restart() ? " (" + lang.tr("menu.restart") + ")" : "")
                 + " [" + lang.tr(CarpetRuleRegistry.support(name).message) + "]");

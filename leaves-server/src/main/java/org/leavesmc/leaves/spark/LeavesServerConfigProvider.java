@@ -108,7 +108,7 @@ public class LeavesServerConfigProvider extends ServerConfigProvider {
             .put("bukkit.yml", YamlConfigParser.INSTANCE)
             .put("spigot.yml", YamlConfigParser.INSTANCE)
             .put("paper/", SplitYamlConfigParser.INSTANCE)
-            .put("leaves.yml", YamlConfigParser.INSTANCE);
+            .put(org.leavesmc.leaves.RedVein.defaultConfig().getName(), YamlConfigParser.INSTANCE);
 
         for (String config : getSystemPropertyList("spark.serverconfigs.extra")) {
             files.put(config, YamlConfigParser.INSTANCE);

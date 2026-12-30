@@ -25,10 +25,10 @@ public class ReloadCommand extends LeavesSubcommand {
             return false;
         }
         CommandSender sender = context.getSender();
-        sender.sendMessage(text("Leaves config reload complete", GREEN));
+        sender.sendMessage(text("RedVein config reload complete", GREEN));
         Bukkit.getOnlinePlayers().stream()
             .filter(player -> player.hasPermission("leaves.command.config.notify") && player != sender)
-            .forEach(player -> player.sendMessage(text("Leaves config reloaded", GREEN)));
+            .forEach(player -> player.sendMessage(text("RedVein config reloaded", GREEN)));
         return true;
     }
 }

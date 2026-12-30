@@ -62,7 +62,7 @@ public class LinearMigration {
         if (!conflicts.isEmpty()) {
             LeavesLogger.LOGGER.error("Can not convert Linear region files, BLinear region files with the same name already exist:");
             conflicts.forEach(file -> LeavesLogger.LOGGER.error("  {}", file));
-            LeavesLogger.LOGGER.error("Leaves will not guess which file holds the current data. The world and leaves.yml have not been changed.");
+            LeavesLogger.LOGGER.error("RedVein will not guess which file holds the current data. The world and {} have not been changed.", configFile);
             LeavesLogger.LOGGER.error("Please keep only one file of each pair (e.g. restore a backup), then start the server again.");
             return false;
         }
@@ -77,13 +77,13 @@ public class LinearMigration {
         }
 
         LeavesLogger.LOGGER.warn("==================== ! LINEAR REGION FORMAT ! ====================");
-        LeavesLogger.LOGGER.warn("This world uses the Linear region format, which is no longer supported by Leaves.");
+        LeavesLogger.LOGGER.warn("This world uses the Linear region format, which is no longer supported by RedVein.");
         LeavesLogger.LOGGER.warn("{} Linear region file(s) will be converted to BLinear (.b_linear), other region files are kept and still read.", linearFiles.size());
         if (linearConfig) {
-            LeavesLogger.LOGGER.warn("region.format in leaves.yml will be changed from LINEAR to BLINEAR.");
+            LeavesLogger.LOGGER.warn("region.format in {} will be changed from LINEAR to BLINEAR.", configFile);
         }
         if (carriedLevel != null) {
-            LeavesLogger.LOGGER.warn("region.blinear.compression-level in leaves.yml will be set to {} (from region.linear.compression-level).", carriedLevel);
+            LeavesLogger.LOGGER.warn("region.blinear.compression-level in {} will be set to {} (from region.linear.compression-level).", configFile, carriedLevel);
         }
         LeavesLogger.LOGGER.warn("No backup will be made. Please back up your worlds before continuing!");
         LeavesLogger.LOGGER.warn("Type \"confirm\" to start the conversion, or anything else to stop the server.");
@@ -92,7 +92,7 @@ public class LinearMigration {
         if (Boolean.getBoolean(CONFIRM_PROPERTY)) {
             LeavesLogger.LOGGER.warn("Conversion confirmed by -D{}=true", CONFIRM_PROPERTY);
         } else if (!readConfirm()) {
-            LeavesLogger.LOGGER.error("Conversion not confirmed, stopping the server. The world and leaves.yml have not been changed.");
+            LeavesLogger.LOGGER.error("Conversion not confirmed, stopping the server. The world and {} have not been changed.", configFile);
             LeavesLogger.LOGGER.error("To confirm without console input, add -D{}=true to the JVM arguments.", CONFIRM_PROPERTY);
             return false;
         }
@@ -165,7 +165,7 @@ public class LinearMigration {
                 config.save(configFile);
             }
         } catch (Exception e) {
-            LeavesLogger.LOGGER.error("Conversion failed at {}, the world and leaves.yml are left unchanged", current, e);
+            LeavesLogger.LOGGER.error("Conversion failed at {}, the world and {} are left unchanged", current, configFile, e);
             for (Path path : created) {
                 try {
                     Files.deleteIfExists(path);

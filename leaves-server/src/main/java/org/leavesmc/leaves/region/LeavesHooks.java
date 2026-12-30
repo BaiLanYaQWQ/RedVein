@@ -9,7 +9,7 @@ public final class LeavesHooks extends PaperHooks {
 
     @Override
     public String getBrand() {
-        return "Leaves";
+        return org.leavesmc.leaves.RedVein.NAME;
     }
 
     @Override

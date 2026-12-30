@@ -12,11 +12,12 @@ import org.leavesmc.leaves.command.leaves.subcommands.UpdateCommand;
 
 public class LeavesCommand extends RootNode {
 
-    public static final LeavesCommand INSTANCE = new LeavesCommand();
+    public static final LeavesCommand INSTANCE = new LeavesCommand("leaves");
+    public static final LeavesCommand REDVEIN = new LeavesCommand("redvein");
     private static final String PERM_BASE = "bukkit.command.leaves";
 
-    private LeavesCommand() {
-        super("leaves", PERM_BASE);
+    private LeavesCommand(String name) {
+        super(name, PERM_BASE);
         children(
             BlockUpdateCommand::new,
             ConfigCommand::new,

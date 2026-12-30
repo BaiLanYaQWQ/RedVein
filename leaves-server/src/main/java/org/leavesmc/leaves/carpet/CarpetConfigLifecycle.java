@@ -2,6 +2,7 @@ package org.leavesmc.leaves.carpet;
 
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.leavesmc.leaves.LeavesConfig;
 import org.leavesmc.leaves.LeavesLogger;
 import org.leavesmc.leaves.carpet.tis.TisDebugSettings;
 import org.leavesmc.leaves.carpet.tis.TisMicroTimingMarkers;
@@ -22,7 +23,7 @@ import static org.leavesmc.leaves.carpet.CarpetRuleRegistry.get;
 
 /** Independent of Leaves' settings.* tree, whose cleanup pass removes unknown keys. */
 public final class CarpetConfigLifecycle {
-    private static final String GENERAL_HEADER = "RSC-Leaves Carpet。默认隐藏的 Org 规则也会保存在此文件。";
+    private static final String GENERAL_HEADER = "RedVein Carpet。默认隐藏的 Org 规则也会保存在此文件。";
     private static final String OWNER_HEADER = "experimentalMinecartEnabled、largeShulkerBox 重启生效。仅 4 级玩家本人或本机控制台可通过命令修改 carpetCommandPermissionLevel。";
     private static Path file;
     private static YamlConfiguration yaml;
@@ -114,15 +115,21 @@ public final class CarpetConfigLifecycle {
             if (existing) AtomicConfigFile.load(file, next);
             boolean phaseZero = next.options().getHeader().stream().anyMatch(line -> line != null && line.startsWith("Leaves Carpet Phase 0:"));
             boolean phaseOne = next.options().getHeader().stream().anyMatch(line -> line != null && line.startsWith("Leaves Carpet Phase 1。"));
+            String keys = String.join(", ", CarpetConfigHooks.SHARED.keySet().stream().sorted().toList());
+            String settingsHeader = "下列共享项仅在 " + LeavesConfig.configFileName() + " 保存：" + keys;
             if (!existing || phaseZero || phaseOne) next.options().setHeader(List.of(
                 GENERAL_HEADER,
                 "Carpet 假人规则独立保存，不修改 Leaves /bot 的设置。",
-                "下列共享项仅在 leaves.yml 保存：" + String.join(", ", CarpetConfigHooks.SHARED.keySet().stream().sorted().toList()),
+                settingsHeader,
                 OWNER_HEADER));
             var header = new java.util.ArrayList<>(next.options().getHeader());
             boolean ownerHeader = java.util.Collections.replaceAll(header, "experimentalMinecartEnabled、largeShulkerBox 重启生效。carpetCommandPermissionLevel 仅可在文件中修改。", OWNER_HEADER);
-            boolean title = !header.isEmpty() && "Leaves Carpet Phase 2。未移植的行为仅保存和同步规则。".equals(header.getFirst());
+            boolean title = !header.isEmpty() && ("Leaves Carpet Phase 2。未移植的行为仅保存和同步规则。".equals(header.getFirst())
+                || "RSC-Leaves Carpet。默认隐藏的 Org 规则也会保存在此文件。".equals(header.getFirst()));
             if (title) header.set(0, GENERAL_HEADER);
+            if (!"leaves.yml".equals(LeavesConfig.configFileName())) {
+                title |= java.util.Collections.replaceAll(header, "下列共享项仅在 leaves.yml 保存：" + keys, settingsHeader);
+            }
             if (ownerHeader || title) next.options().setHeader(header);
             boolean missing = phaseZero || phaseOne;
             boolean migrateShared = false;
