@@ -100,7 +100,7 @@ index f38f8e5851ec65a8f3f98018d55de74ea6ff165c..25923cda03ca2673749d2769079d741f
 
      @Override
 diff --git a/src/main/java/org/bukkit/craftbukkit/Main.java b/src/main/java/org/bukkit/craftbukkit/Main.java
-index a859d4807ab1ed1738788c1d9195ba913cbda6eb..b022c10fa50d005e247a85d8746e218ec9214466 100644
+index a859d4807ab1ed1738788c1d9195ba913cbda6eb..f020bbc1b582b7eb64941a48b4a340577e04668f 100644
 --- a/src/main/java/org/bukkit/craftbukkit/Main.java
 +++ b/src/main/java/org/bukkit/craftbukkit/Main.java
 @@ -151,10 +151,10 @@ public class Main {
@@ -112,7 +112,7 @@ index a859d4807ab1ed1738788c1d9195ba913cbda6eb..b022c10fa50d005e247a85d8746e218e
                          .withRequiredArg()
                          .ofType(File.class)
 -                        .defaultsTo(new File("leaves.yml"))
-+                        .defaultsTo(org.leavesmc.leaves.RedVein.defaultConfig())
++                        .defaultsTo(new File(org.leavesmc.leaves.RedVein.CONFIG))
                          .describedAs("Yml file");
                  // Leaves end - Server Config
              }

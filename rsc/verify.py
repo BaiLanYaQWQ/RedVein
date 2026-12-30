@@ -429,7 +429,7 @@ anticheat:
         run_codec('decode')
 
     def brand(self):
-        """Legacy files stay writable. The CLI, current file and legacy file have explicit precedence."""
+        """Migrate both legacy spellings once, then verify current and explicit file precedence."""
         legacy = self.directory / 'leaves.yml'
         current = self.directory / 'redvein.yml'
         self.write('leaves.yml', """config-version: 6
@@ -444,8 +444,9 @@ settings:
       entity-protocol: false
 """)
         with self.boot('upgrade'):
-            require(not current.exists(), 'A second config shadowed the legacy installation')
-            data = legacy.read_text()
+            require(current.exists() and not legacy.exists(), 'Legacy config was not moved')
+            self.wait_for('Migrated leaves.yml to redvein.yml', 15)
+            data = current.read_text()
             require('server-mod-name: RedVein' in data and 'entity-protocol: false' in data
                     and 'leaves-carpet-support: true' in data, 'Legacy settings changed')
             self.console('redvein config misc.server-mod-name')
@@ -455,16 +456,25 @@ settings:
             self.console('redvein update')
             self.wait_for('RedVein releases: https://github.com/BaiLanYaQWQ/RedVein/releases/latest', 15)
             self.console('carpet hopperCounters')
-            self.wait_for('leaves.yml: settings.', 15)
+            self.wait_for('redvein.yml: settings.', 15)
             self.console('carpet setDefault hopperCounters true')
             self.wait_for('hopperCounters = true', 15)
-        require('    hopper-counter:\n      enable: true' in legacy.read_text()
-                and not current.exists(), 'Shared rule saved in the wrong file')
+        require('    hopper-counter:\n      enable: true' in current.read_text()
+                and not legacy.exists(), 'Shared rule saved in the wrong file')
+        upper = self.directory / 'Leaves.yml'
+        current.rename(upper)
+        with self.boot('capitalized'):
+            require('migrated leaves.yml to redvein.yml' in self.check_log().lower(), 'Missing migration log')
+            require(not upper.exists() and current.exists(), 'Capitalized file did not move')
+            self.console('carpet hopperCounters')
+            self.wait_for('hopperCounters = true', 15)
         with self.boot('restart'):
+            require('Migrated ' not in self.check_log() and not legacy.exists(), 'Repeated migration')
             self.console('carpet hopperCounters')
             self.wait_for('hopperCounters = true', 15)
             self.console('redvein reload')
             self.wait_for('RedVein config reload complete', 15)
+        legacy.write_bytes(current.read_bytes())
         snapshot = legacy.read_bytes()
         self.write('redvein.yml', 'config-version: 6\nsettings:\n  misc:\n    server-mod-name: CustomRSC\n')
         with self.boot('both'):
@@ -477,7 +487,7 @@ settings:
                 self.wait_for('Config misc.server-mod-name value is RedVein', 15)
             require((self.directory / 'instance.yml').is_file(), f'{alias} explicit config missing')
         require(legacy.read_bytes() == snapshot and current.read_bytes() == settings, 'A non-selected file changed')
-        print('PASS legacy upgrade, shared rule restart, aliases, custom brand, file and CLI precedence', flush=True)
+        print('PASS leaves.yml and Leaves.yml migrations, shared rule restart, aliases, custom brand, file and CLI precedence', flush=True)
 
     def check(self):
         if self.case == 'brand':
