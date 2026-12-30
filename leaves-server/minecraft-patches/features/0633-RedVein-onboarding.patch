@@ -22,11 +22,11 @@ index 57b74c6864d32de0348ef143901c4c92d3fbcfb0..1140404cf4701bc9ed92fd9231497229
 --- a/net/minecraft/server/gui/MinecraftServerGui.java
 +++ b/net/minecraft/server/gui/MinecraftServerGui.java
 @@ -185,7 +185,7 @@ public class MinecraftServerGui extends JComponent {
- 
+
      // Paper start - Add onboarding message for initial server start
      private JComponent buildOnboardingPanel() {
 -        String onboardingLink = "https://docs.leavesmc.org/leaves/guides/next-steps"; // Leaves - change
 +        String onboardingLink = "https://github.com/BaiLanYaQWQ/RedVein#readme"; // Leaves - change
          JPanel jPanel = new JPanel();
- 
+
          javax.swing.JLabel jLabel = new javax.swing.JLabel("If you need help setting up your server you can visit:");

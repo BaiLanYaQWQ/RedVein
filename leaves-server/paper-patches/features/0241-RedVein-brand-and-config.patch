@@ -16,13 +16,13 @@ index 339d4c13daafc3fd7fdf6fc8909a7e7f80ba8ece..4f26a2f98cca5465efb4ad7b5ebc4a47
 -                Metrics metrics = new Metrics("Leaves", serverUUID, logFailedRequests, Bukkit.getLogger());
 +                // Do not attribute RedVein servers to upstream Leaves.
 +                Metrics metrics = new Metrics("RedVein", serverUUID, logFailedRequests, Bukkit.getLogger());
- 
+
                  metrics.addCustomChart(new Metrics.SimplePie("minecraft_version", () -> {
                      String minecraftVersion = Bukkit.getVersion();
 @@ -602,11 +602,11 @@ public class Metrics {
                      return minecraftVersion;
                  }));
- 
+
 -                metrics.addCustomChart(new Metrics.SimplePie("leaves_version", () -> {
 +                metrics.addCustomChart(new Metrics.SimplePie("redvein_version", () -> {
                      final String implVersion = org.bukkit.craftbukkit.Main.class.getPackage().getImplementationVersion();
@@ -34,7 +34,7 @@ index 339d4c13daafc3fd7fdf6fc8909a7e7f80ba8ece..4f26a2f98cca5465efb4ad7b5ebc4a47
                      return "unknown";
                  }));
 @@ -648,7 +648,6 @@ public class Metrics {
- 
+
                      return map;
                  }));
 -                // Leaves end - we have our own bstats page
@@ -47,20 +47,20 @@ index 1f0ad3f6855adbc65a2f975e83846d0a3fd271c6..9f79fc49bea2939011ba1964cdcadb77
 +++ b/src/main/java/io/papermc/paper/PaperServerInternalAPIBridge.java
 @@ -1,7 +1,6 @@
  package io.papermc.paper;
- 
+
  import com.destroystokyo.paper.PaperSkinParts;
 -import com.destroystokyo.paper.PaperVersionFetcher;
  import com.destroystokyo.paper.SkinParts;
  import com.destroystokyo.paper.util.VersionFetcher;
  import com.google.common.base.Preconditions;
 @@ -203,7 +202,7 @@ public class PaperServerInternalAPIBridge implements InternalAPIBridge {
- 
+
      @Override
      public VersionFetcher getVersionFetcher() {
 -        return new PaperVersionFetcher();
 +        return new org.leavesmc.leaves.util.LeavesVersionFetcher();
      }
- 
+
      @Override
 diff --git a/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java b/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java
 index f38f8e5851ec65a8f3f98018d55de74ea6ff165c..25923cda03ca2673749d2769079d741f8f8372c1 100644
@@ -69,14 +69,14 @@ index f38f8e5851ec65a8f3f98018d55de74ea6ff165c..25923cda03ca2673749d2769079d741f
 @@ -30,7 +30,9 @@ public record ServerBuildInfoImpl(
      private static final String ATTRIBUTE_GIT_BRANCH = "Git-Branch";
      private static final String ATTRIBUTE_GIT_COMMIT = "Git-Commit";
- 
+
 -    private static final String BRAND_PAPER_NAME = "Leaves"; // Leaves - Paper -> Leaves
 +    private static final String BRAND_NAME = org.leavesmc.leaves.RedVein.NAME;
 +    private static final Key BRAND_ID = Key.key("redvein:redvein");
 +    private static final Key LEAVES_ID = Key.key("leavesmc:leaves");
- 
+
      private static final String BUILD_DEV = "DEV";
- 
+
 @@ -42,9 +44,9 @@ public record ServerBuildInfoImpl(
          this(
              getManifestAttribute(manifest, ATTRIBUTE_BRAND_ID)
@@ -90,14 +90,14 @@ index f38f8e5851ec65a8f3f98018d55de74ea6ff165c..25923cda03ca2673749d2769079d741f
              SharedConstants.getCurrentVersion().name(),
              getManifestAttribute(manifest, ATTRIBUTE_BUILD_NUMBER)
 @@ -61,7 +63,8 @@ public record ServerBuildInfoImpl(
- 
+
      @Override
      public boolean isBrandCompatible(final @NotNull Key brandId) {
 -        return brandId.equals(this.brandId);
 +        return brandId.equals(this.brandId)
 +            || (this.brandId.equals(BRAND_ID) && (brandId.equals(LEAVES_ID) || brandId.equals(BRAND_PAPER_ID)));
      }
- 
+
      @Override
 diff --git a/src/main/java/org/bukkit/craftbukkit/Main.java b/src/main/java/org/bukkit/craftbukkit/Main.java
 index a859d4807ab1ed1738788c1d9195ba913cbda6eb..b022c10fa50d005e247a85d8746e218ec9214466 100644
@@ -105,7 +105,7 @@ index a859d4807ab1ed1738788c1d9195ba913cbda6eb..b022c10fa50d005e247a85d8746e218e
 +++ b/src/main/java/org/bukkit/craftbukkit/Main.java
 @@ -151,10 +151,10 @@ public class Main {
                          .describedAs("Name");
- 
+
                  // Leaves start - Server Config
 -                acceptsAll(asList("leaves", "leaves-settings"), "File for leaves settings")
 +                acceptsAll(asList("redvein", "redvein-settings", "leaves", "leaves-settings"), "File for RedVein settings")
@@ -135,7 +135,7 @@ index 0a4b6233d863ddfc1fa5fc0b7dee21c1e0e0edd0..3b3b51bd98601026da981eea41b8727a
                      logger.log(Level.SEVERE, "Be sure to include ALL relevant console errors and Minecraft crash reports");
 -                    logger.log(Level.SEVERE, "Leaves version: " + Bukkit.getServer().getVersion()); // Leaves
 +                    logger.log(Level.SEVERE, "RedVein version: " + Bukkit.getServer().getVersion()); // Leaves
- 
+
                      if (net.minecraft.world.level.Level.lastPhysicsProblem != null) {
                          logger.log(Level.SEVERE, "------------------------------");
 @@ -102,12 +102,12 @@ public class WatchdogThread extends ca.spottedleaf.moonrise.common.util.TickThre
@@ -160,5 +160,5 @@ index 0a4b6233d863ddfc1fa5fc0b7dee21c1e0e0edd0..3b3b51bd98601026da981eea41b8727a
 -                    logger.log(Level.SEVERE, "--- DO NOT REPORT THIS TO LEAVES - THIS IS NOT A BUG OR A CRASH ---"); // Leaevs
 +                    logger.log(Level.SEVERE, "--- DO NOT REPORT THIS TO REDVEIN - THIS IS NOT A BUG OR A CRASH ---"); // Leaevs
                  }
- 
+
                  logger.log(Level.SEVERE, "------------------------------");
