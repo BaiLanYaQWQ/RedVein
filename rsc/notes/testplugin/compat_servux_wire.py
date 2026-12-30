@@ -63,7 +63,8 @@ def decompress(data):
     return read_tag(tag[:1] + tag[3:])
 
 
-def schematic(x, version, *, width=1, z=8, rotation=0, interval=1, replace="none", tile=False, block="minecraft:oak_log", airless=False):
+def schematic(x, version, *, width=1, height=1, z=8, rotation=0, sub_rotation=0, interval=1, replace='none',
+              tile=False, block='minecraft:oak_log', airless=False, layers=None, entities=False):
     if version == 1:
         air = compound(Name='minecraft:air')
         log = compound(Name='minecraft:oak_log', Properties=compound(axis='x'))
@@ -79,16 +80,21 @@ def schematic(x, version, *, width=1, z=8, rotation=0, interval=1, replace="none
         data = compound(id='minecraft:barrel', x=0, y=0, z=0,
                         Items=b'\x09\x0a' + struct.pack('>i', 1) + item[1:])
         tiles['TileEntities'] = b'\x09\x0a' + struct.pack('>i', 1) + data[1:]
+    if entities:
+        # Two markers in the same chunk, only the second of which should pass the layer filter.
+        markers = [compound(id='minecraft:marker', Pos=b'\x09\x06' + struct.pack('>iddd', 3, x, 0.5, 0.5))
+                   for x in (0.5, 1.5)]
+        tiles['Entities'] = b'\x09\x0a' + struct.pack('>i', 2) + b''.join(tag[1:] for tag in markers)
     region = compound(
-        Position=compound(x=0, y=0, z=0), Size=compound(x=width, y=1, z=1),
+        Position=compound(x=0, y=0, z=0), Size=compound(x=width, y=height, z=1),
         BlockStatePalette=b'\x09\x0a' + struct.pack('>i', 1 if airless else 2) + (b'' if airless else air[1:]) + log[1:],
-        BlockStates=b'\x0c' + struct.pack('>iq', 1, 0 if airless else sum(1 << (2 * i) for i in range(min(32, width)))), **tiles,
+        BlockStates=b'\x0c' + struct.pack('>iq', 1, 0 if airless else sum(1 << (2 * i) for i in range(min(32, abs(width * height))))), **tiles,
     )
     return compound(
         Task='LitematicaPaste', Name='ServuxWire', Rotation=rotation, Interval=interval, ReplaceMode=replace,
         Origin=b'\x0b' + struct.pack('>iiii', 3, x, 100, z),
-        SubRegions=compound(probe=compound(Name='probe', Pos=b'\x0b' + struct.pack('>iiii', 3, 0, 0, 0))),
-        Schematics=compound(Version=7, Regions=compound(probe=region)),
+        SubRegions=compound(probe=compound(Name='probe', Rotation=sub_rotation, Pos=b'\x0b' + struct.pack('>iiii', 3, 0, 0, 0))),
+        Schematics=compound(Version=7, Regions=compound(probe=region)), **(layers or {}),
     )
 
 
@@ -366,6 +372,71 @@ def placements(op):
     print('PASS permission revocation and disconnect cancel any remaining chunk writes')
 
 
+def rendered(mode, axis, **values):
+    return dict(PasteLayerBehavior='rendered_only', RenderLayerRange=compound(mode=mode, axis=axis, **values))
+
+
+def layer_checks(op):
+    # Reproduce the original corruption: a replacement paste beginning at x=15 crossed into the next chunk.
+    op.command('forceload add 0 0 31 31')
+    op.require('loaded 16 100 8', timeout=5)
+    op.command('setblock 15 100 8 air')
+    op.command('setblock 16 100 8 barrel[facing=west]')
+    op.command('item replace block 16 100 8 container.0 with minecraft:gold_ingot 7')
+    op.require('items block 16 100 8 container.0 minecraft:gold_ingot[count=7]')
+    op.paste(15, 2, width=2, replace='all', layers=rendered('single_layer', 'x', layer_single=15))
+    op.completed(1)
+    op.require('block 15 100 8 oak_log[axis=x]')
+    op.require('block 16 100 8 barrel[facing=west]')
+    op.require('items block 16 100 8 container.0 minecraft:gold_ingot[count=7]')
+    print('PASS single X layer schedules one chunk and preserves adjacent barrel and seven gold ingots')
+
+    for height, mode, selected in (
+            (-4, rendered('layer_range', 'y', layer_range_min=98, layer_range_max=99), {98, 99}),
+            (4, rendered('all_above', 'y', layer_above=102), {102, 103}),
+            (4, rendered('all_below', 'y', layer_below=100), {100})):
+        op.command('fill 9 96 9 9 104 9 stone')
+        op.paste(9, 2, height=height, z=9, replace='all', layers=mode)
+        op.completed(1)
+        for y in range(96, 105):
+            expected = 'oak_log[axis=x]' if y in selected else 'stone'
+            op.require(f'block 9 {y} 9 {expected}')
+    print('PASS inclusive Y range with negative height, all above and all below')
+
+    for rotation, sub in ((1, 0), (0, 1)):
+        op.command('fill 10 100 14 10 100 17 stone')
+        op.paste(10, 2, width=4, z=14, rotation=rotation, sub_rotation=sub, replace='all',
+                 layers=rendered('layer_range', 'z', layer_range_min=15, layer_range_max=16))
+        op.completed(2)
+        for z in range(14, 18):
+            expected = 'oak_log[axis=z]' if z in (15, 16) else 'stone'
+            op.require(f'block 10 100 {z} {expected}')
+    print('PASS Z range across chunks after either main or subregion rotation')
+
+    op.command('fill 11 100 10 12 100 10 stone')
+    op.paste(11, 2, width=2, z=10, replace='all', entities=True, layers=rendered('single_layer', 'x', layer_single=12))
+    op.completed(1)
+    op.require('block 11 100 10 stone')
+    op.require('block 12 100 10 oak_log[axis=x]')
+    op.require('entity @e[type=marker,x=12.5,y=100.5,z=10.5,distance=..0.1]')
+    op.require('block 11 100 10 stone unless entity @e[type=marker,x=11.5,y=100.5,z=10.5,distance=..0.1]')
+    print('PASS only the selected entity was spawned')
+
+    op.command('setblock 10 100 10 stone')
+    for layers in (rendered('single_layer', 'y', layer_single=101), rendered('single_layer', 'x'),
+                   rendered('layer_range', 'z', layer_range_min=12, layer_range_max=9),
+                   rendered('single_layer', 'invalid', layer_single=10), dict(PasteLayerBehavior='rendered_only')):
+        op.paste(10, 2, z=10, replace='all', layers=layers)
+        op.completed(0)
+        assert len(op.progress) == 1, op.progress
+        op.require('block 10 100 10 stone')
+    op.paste(10, 2, z=10, replace='all', layers=dict(PasteLayerBehavior='all',
+             RenderLayerRange=compound(mode='single_layer', axis='x', layer_single=11)))
+    op.completed(1)
+    op.require('block 10 100 10 oak_log[axis=x]')
+    print('PASS empty and invalid selections never expand, explicit all ignores the view filter')
+
+
 def published(op):
     """Forward payloads between PublishedServuxCodec and the disposable 26.3 server."""
     root = Path('codec')
@@ -406,7 +477,21 @@ def published(op):
         receive(key, ch, 5)
     send('bulk', 'litematics')
     receive('bulk', 'litematics', 11)
-    print('PASS real mod requests accepted by the new core')
+    # Replay the same placement with MaLiLib's actual single-layer codec and a different inventory outside it.
+    op.command('setblock 15 100 8 stone')
+    op.command('setblock 16 100 8 barrel[facing=east]')
+    op.command('item replace block 16 100 8 container.0 with minecraft:diamond 13')
+    op.require('items block 16 100 8 container.0 minecraft:diamond[count=13]')
+    op.progress.clear()
+    send('layer1', 'litematics')
+    send('layer2', 'litematics')
+    receive('layer-progress', 'litematics', 16)
+    receive('layer-done', 'litematics', 16)
+    op.completed(1)
+    op.require('block 15 100 8 oak_log[axis=x]')
+    op.require('block 16 100 8 barrel[facing=east]')
+    op.require('items block 16 100 8 container.0 minecraft:diamond[count=13]')
+    print('PASS MaLiLib render selection preserves the excluded barrel, orientation and 13 diamonds')
 
 
 def exercise(op, guest):
@@ -449,6 +534,7 @@ def exercise(op, guest):
         print(f'PASS two-fragment LitematicaPaste v{version}, OP placed oak_log[axis=x] at {x} 100 8, creative guest and survival OP blocked')
 
     placements(op)
+    layer_checks(op)
 
 
 if __name__ == '__main__':

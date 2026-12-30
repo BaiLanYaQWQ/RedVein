@@ -3,6 +3,8 @@ import fi.dy.masa.malilib.network.IClientPayloadData;
 import fi.dy.masa.malilib.util.data.tag.CompoundData;
 import fi.dy.masa.malilib.util.data.tag.ListData;
 import fi.dy.masa.malilib.util.data.tag.util.DataByteBufUtils;
+import fi.dy.masa.malilib.util.data.tag.util.DataOps;
+import fi.dy.masa.malilib.util.position.LayerRange;
 import fi.dy.masa.minihud.network.ServuxEntitiesPacket;
 import fi.dy.masa.minihud.network.ServuxHudPacket;
 import fi.dy.masa.minihud.network.ServuxStructuresPacket;
@@ -126,7 +128,29 @@ public final class PublishedServuxCodec {
         request.putInt("minY", 100);
         request.putInt("maxY", 100);
         write("bulk", ServuxLitematicaPacket.BulkNbtRequest(ChunkPos.containing(BARREL), request));
-        var start = ServuxLitematicaPacket.ResponseC2SStart(placement());
+        upload("paste", placement());
+
+        var layer = new CompoundData();
+        layer.putString("axis", "x");
+        layer.putString("mode", "single_layer");
+        layer.putInt("layer_single", 15);
+        for (String key : new String[]{"layer_above", "layer_below", "layer_range_min", "layer_range_max", "follow_player_offset"}) {
+            layer.putInt(key, 0);
+        }
+        for (String key : new String[]{"hotkey_range_min", "hotkey_range_max", "follow_player"}) {
+            layer.putBoolean(key, false);
+        }
+        var range = LayerRange.CODEC.parse(DataOps.INSTANCE, layer).getOrThrow();
+        check(range.isPositionWithinRange(15, 100, 8) && !range.isPositionWithinRange(BARREL), "client layer bounds");
+        var restricted = placement();
+        restricted.putString("PasteLayerBehavior", "rendered_only");
+        restricted.putCodec("RenderLayerRange", LayerRange.CODEC, range);
+        upload("layer", restricted);
+        System.out.println("PASS requests and layer selection encoded by published client jars");
+    }
+
+    private static void upload(String name, CompoundData data) throws IOException {
+        var start = ServuxLitematicaPacket.ResponseC2SStart(data);
         var buf = DataByteBufUtils.toByteBuf(start.getCompound(), "");
         var first = new FriendlyByteBuf(Unpooled.buffer());
         var second = new FriendlyByteBuf(Unpooled.buffer());
@@ -136,14 +160,13 @@ public final class PublishedServuxCodec {
             first.writeVarInt(length);
             first.writeBytes(buf, length / 2);
             second.writeBytes(buf, buf.readableBytes());
-            write("paste1", ServuxLitematicaPacket.ResponseC2SData(first));
-            write("paste2", ServuxLitematicaPacket.ResponseC2SData(second));
+            write(name + "1", ServuxLitematicaPacket.ResponseC2SData(first));
+            write(name + "2", ServuxLitematicaPacket.ResponseC2SData(second));
         } finally {
             buf.release();
             first.release();
             second.release();
         }
-        System.out.println("PASS requests encoded by published client jars");
     }
 
     private static FriendlyByteBuf read(String name) throws IOException {
@@ -196,7 +219,10 @@ public final class PublishedServuxCodec {
         var progress = row.getList("Data").getCompoundAt(0);
         check(progress.getInt("rc") == 2 && "模组联调".equals(progress.getString("n")), "HUD progress");
         check(ServuxLitematicaPacket.fromPacket(read("done")).getCompound().getBoolean("InfoHudComplete"), "HUD complete");
-        System.out.println("PASS Litematica remaining chunks, Chinese name, completion");
+        var filtered = ServuxLitematicaPacket.fromPacket(read("layer-progress")).getCompound().getList("InfoHudSync").getCompoundAt(0);
+        check(filtered.getList("Data").getCompoundAt(0).getInt("rc") == 1, "layer filter scheduled unexpected chunks");
+        check(ServuxLitematicaPacket.fromPacket(read("layer-done")).getCompound().getBoolean("InfoHudComplete"), "layer complete");
+        System.out.println("PASS Litematica remaining chunks, Chinese name, selected layer and completion");
 
         var tile = ServuxLitematicaPacket.fromPacket(read("be"));
         check(tile.getPos().equals(BARREL), "position");
