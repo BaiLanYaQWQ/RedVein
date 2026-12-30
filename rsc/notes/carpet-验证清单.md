@@ -1,4 +1,10 @@
-# RSC-Leaves Carpet 验证清单
+# RedVein Carpet 验证清单
+
+## RedVein 26.3 R1
+
+本版继承 RSC-Leaves 的移植进度。运行代码 `b2a3c87`，主配置 `redvein.yml`。首次启动会改名迁移单份 `leaves.yml` 或 `Leaves.yml`。下方保留历史版本名、配置路径及当时的测试数据。
+
+[本版验收](../logs/redvein-26.3-checks.log) · [迁移步骤](../server/部署说明.md#从-rsc-leaves-升级) · [复测命令](../交接文档.md#复测整包)
 
 ## GCA、更新抑制与 Servux（2026-12-30）
 

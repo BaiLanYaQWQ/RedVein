@@ -1,4 +1,10 @@
-# Carpet 移植方案（Lophine → Leaves 26.3）
+# Carpet 移植方案（Lophine → RedVein 26.3）
+
+## RedVein 26.3 R1
+
+本版继承 RSC-Leaves 的移植进度。运行代码 `b2a3c87`，主配置 `redvein.yml`。首次启动会改名迁移单份 `leaves.yml` 或 `Leaves.yml`。下方保留历史版本名、配置路径及当时的测试数据。
+
+[本版验收](../logs/redvein-26.3-checks.log) · [迁移步骤](../server/部署说明.md#从-rsc-leaves-升级) · [复测命令](../交接文档.md#复测整包)
 
 ## 2026-12-30 验收进度
 

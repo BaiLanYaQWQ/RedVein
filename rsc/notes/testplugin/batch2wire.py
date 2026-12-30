@@ -594,7 +594,10 @@ if mode=='languages':
    assert ('  language: '+code+'\n') in Path('.verify/carpet/general.yml').read_text()
    chat('carpet NotARule','NotARule',t['error.unknownRule']%'NotARule')
    ams_desc=t.get('rule.amsNetworkProtocol.desc',translations('en_us')['rule.amsNetworkProtocol.desc'])
+   # Upstream translations mention leaves.yml. The menu substitutes the active config file.
+   ams_desc=ams_desc.replace('leaves.yml','redvein.yml')
    ams=chat('carpet amsNetworkProtocol','/carpet removeDefault amsNetworkProtocol',ams_desc)
+   assert b'leaves.yml' not in ams,code
    assert t['menu.storage'].encode() not in ams,code
    chat('player NoSuchBot stop','NoSuchBot',t['player.noAccess']%'NoSuchBot')
    print('PASS fixed',code)

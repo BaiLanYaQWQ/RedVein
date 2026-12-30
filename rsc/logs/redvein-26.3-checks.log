@@ -1,0 +1,66 @@
+RedVein 26.3 R1    本机验收    2026-12-30
+运行代码    b2a3c87564ed4b2c4738a0394c80ec1035ca7cd2
+启动标识    RedVein 26.3-DEV-main@b2a3c87
+服务端标识  redvein:redvein
+Leaves      61984ac    Paper 26.3 #248 0727243c940172f6731dc63bc195917b629b71f9
+Lophine     ver/26.3 066b3d2e7b519005a7b04331ad2cfde545412202
+环境        Linux x86_64    OpenJDK 25.0.5.1    Gradle 9.2.1
+
+使用一次性世界、白名单和离线回环客户端。未接入正式服，未验证正版登录、图形渲染或正式服插件组合。
+测试方法见 rsc/README.md。私有备份保留原始日志和 JUnit XML。
+
+打包与构建
+----------
+1cea2edf19b4ad9ca495ceb7365b1004083a70c169bdea857333c3fc996b7d52  server/redvein-26.3-bundler.jar
+d63fb7d643b0801558e7ec6b8a97310e2cb8ec61959ed57c66b443954d16b761  server/redvein-26.3.jar
+f1d6d7161dc06045e1b69fb9529c86a3466bd032a150c13c8706f8f088798046  start.sh
+d2aa04692bcd895a30d0d06976e2fde476efc6e26689674a2d839e4ffc6812c7  versions/26.3/redvein-26.3.jar
+
+单独检出 b2a3c87 后运行 applyAllPatches。两份工程的生成源码树和两个模块的构建脚本完全一致。
+paper-api  47fd65d3c5ee603a56639f1757d51b0e86ac0623
+paper-server  22f241179bc93779e3d58644291a273d80514c06
+leaves-server/src/minecraft/java  0d62012967ad434aa5396134f6688019315a7cd1
+applyAllPatches    BUILD SUCCESSFUL in 4m 22s
+createBundlerJar createLeavesclipJar    BUILD SUCCESSFUL in 1m 49s
+:leaves-api:test :leaves-server:test    BUILD SUCCESSFUL in 2m 37s
+本机打包和单测复用已核对的 Mojang 缓存，临时 Gradle 初始化脚本跳过三个下载任务。
+JUnit    API 479 通过，2 跳过。服务端 10266 通过，22 跳过。总计 10745 通过，24 跳过，0 失败，0 错误。
+包含 RedVeinConfigTestSuite 6 项，覆盖两种旧文件名、现有新文件、来源冲突、自定义路径及目录保护。
+
+配置与启动
+----------
+PASS 六次 brand 启动。检查版本与更新链接、原命令和参数、共享规则重启、配置重载及文件优先级。
+Migrated leaves.yml to redvein.yml
+Migrated Leaves.yml to redvein.yml
+PASS 另用 GitHub carpet-494 版完整的两个 YAML 示例，修改自定义服名、开启 Carpet，将 pushLimit 设为 15。
+     用 R1 发行 Jar 和 start.sh 启动后重启。服名、Carpet、原 Servux 选择和推动上限均保留，配置从 v6 升至 v7。
+PASS 另用 R1 发行 Jar 在大小写敏感的文件系统放入两份不同旧配置。进程在加载世界前停止，未改动任何一份。
+     日志出现 Found both leaves.yml and Leaves.yml，进程退出码为 0。启动检查请确认控制台出现 Done (。
+     用 --redvein-settings Leaves.yml 重新启动，选中的文件改名成功，未选择文件逐字节不变。
+PASS 客户端六种固定语言和双人自动语言，规则描述使用当前 redvein.yml。完整与受限 Scarpet 模式均通过。
+
+Lophine 只读对照与发行包资源
+----------------------------
+PASS config paths, modules, types, defaults and restart flags: 495 entries
+     {'FakePlayerCompatConfig': 11, 'GeneralCompatConfig': 481, 'RemovedConfig': 1, 'WoolHopperCounterConfig': 2}
+PASS upstream manager/rule pairs and config bindings: 533 entries
+PASS 370 additional Leaves identities, 497 distinct names including PCA
+PASS ordered rule metadata: 482 entries
+PASS Scarpet apps and libraries (line margins ignored): 11 entries
+PASS AMS and TIS language files: 6 entries
+PASS Org action text in Leaves: 306 entries
+PASS plugin API source without comments: 8 entries
+lophine-api/paper-patches 0015-Expose-Carpet-plugin-API.patch
+lophine-server/paper-patches 0025-Implement-Carpet-plugin-API-entry-point-and-lifecycl.patch
+lophine-server/minecraft-patches 0131-Carpet-features.patch, 0132-Carpet-AMS-features.patch, 0133-Carpet-ORG-features.patch, 0134-Carpet-TIS-features.patch, 0158-Carpet-Fixes-Remove-the-recipe-matching-stream.patch
+PASS bundled Carpet resources: 34 entries
+PASS all 16 Lophine class references resolve to bundled API classes
+PASS en_us 1416 strings, 140 UI keys, 494 covered rules
+PASS es_ar 1216 strings, 140 UI keys, 494 covered rules
+PASS fr_fr 1216 strings, 140 UI keys, 494 covered rules
+PASS pt_br 1216 strings, 140 UI keys, 494 covered rules
+PASS zh_cn 1479 strings, 140 UI keys, 494 covered rules
+PASS zh_tw 1540 strings, 140 UI keys, 494 covered rules
+PASS en_us 102 Org action messages
+PASS zh_cn 102 Org action messages
+PASS zh_tw 102 Org action messages

@@ -1,12 +1,12 @@
-# RSC-Leaves 工程文件
+# RedVein 工程文件
 
 仓库根目录对应开发机工作区的 `source/`，保留 Leaves 的 Git 历史和 Gradle 目录结构。`rsc/` 保存配套说明、测试源码、示例配置、启动脚本和验收摘要。每次记录新版本时，同步源码和配套文件。
 
-## 本机验收版
+## RedVein 26.3 R1
 
-`port/gca-inventory-26.3` 的分发核心为 `3747f8b`，后续验收脚本和文档不改变运行代码。复验见[交接文档](交接文档.md)、[整包验收摘要](logs/carpet-gca-checks.log)和[分组清单](notes/carpet-验证清单.md)。
+运行核心 `b2a3c87`。仓库的 `main` 保留从 Leaves 到 RSC-Leaves 的提交历史。见[发行页](https://github.com/BaiLanYaQWQ/RedVein/releases/tag/v26.3-r1)、[交接文档](交接文档.md)、[本版验收记录](logs/redvein-26.3-checks.log)和[原 RSC-Leaves 记录](logs/carpet-gca-checks.log)。
 
-在包含 `server/` 与 `logs/` 的开发机工作区执行 `sha256sum -c logs/carpet-gca-sha256.txt`。Git 只保存源码与配套文件。新构建会写入时间和 Git 信息，校验值会改变。上次发布的 [`carpet-494`](https://github.com/BaiLanYaQWQ/RSC-Leaves/releases/tag/carpet-494) 使用[旧验收记录](logs/carpet-494-checks.log)和[旧校验值](logs/carpet-494-sha256.txt)。
+在开发机工作区执行 `sha256sum -c logs/redvein-26.3-sha256.txt`。如直接下载 GitHub 附件，请在下载目录执行 `sha256sum -c SHA256SUMS.txt`。
 
 ## 从源码构建
 
@@ -29,10 +29,11 @@
 python3 -B rsc/verify.py --mode all --eula-file ../rsc-test/eula.txt --keep
 ```
 
-本轮有 14 种独立模式。`all` 按表中顺序执行，核对每种模式的 `PASS` 及最终退出码。脚本会在临时目录生成隔离世界，只监听 `127.0.0.1` 的临时端口。客户端以离线模式加入，使用白名单，不开放 RCON。它从 Bundler 提取编译依赖，将测试插件装进临时世界。`--keep` 保留日志和测试世界，失败时无论是否传参都会保留。日志目录见第一行 `Sandbox`。切勿对正式服运行测试插件或手动连接这些探针。
+本轮有 15 种独立模式。`all` 按表中顺序执行，核对每种模式的 `PASS` 及最终退出码。脚本会在临时目录生成隔离世界，只监听 `127.0.0.1` 的临时端口。客户端以离线模式加入，使用白名单，不开放 RCON。它从 Bundler 提取编译依赖，将测试插件装进临时世界。`--keep` 保留日志和测试世界，失败时无论是否传参都会保留。日志目录见第一行 `Sandbox`。切勿对正式服运行测试插件或手动连接这些探针。
 
 | `--mode` | 检查范围 |
 | --- | --- |
+| `brand` | 自动迁移 `leaves.yml` 和 `Leaves.yml`、跨重启共享设置、已有新文件优先、命令别名、CLI 自定义路径 |
 | `full` | 空目录初启、487 项独立配置、共享设置、插件 API、权限、协议、菜单、完整 Scarpet 和冷重启 |
 | `legacy` | 保留的受限解释器与只读脚本 |
 | `hidden` | Org 隐藏功能、903 组规则标识与客户端权限 |
@@ -51,7 +52,7 @@ python3 -B rsc/verify.py --mode all --eula-file ../rsc-test/eula.txt --keep
 
 `--jar` 和 `--clip` 可分别指定同一次构建的 Bundler 和 Leavesclip。`clip` 模式从 paperweight 缓存读取原版 26.3 服务端，并按 Leavesclip 清单校验 SHA-256。也可通过 `--mojang-server` 指定现有的原版 Jar。测试跳过外部语言目录下载，直接校验包内资源。Minecraft Services 发现接口或公钥请求的读取超时会单独记录，不影响离线回环协议判定。
 
-[客户端配置](client/config/litematica.json)供没有现成配置的 Litematica 26.3 实例使用。测试用发布版 `Configs.loadFromFile` 和 `saveToFile` 在隔离游戏目录读写了配置。已有客户端请按[部署说明](server/部署说明.md#servux-与投影粘贴)在界面中合并三项。
+[客户端配置](client/config/litematica.json)供没有现成配置的 Litematica 26.3 实例使用。上版联调用发布版 `Configs.loadFromFile` 和 `saveToFile` 在隔离游戏目录读写了配置。已有客户端请按[部署说明](server/部署说明.md#servux-与投影粘贴)在界面中合并三项。
 
 ### 用发布版模组复测 Servux
 
@@ -69,18 +70,18 @@ python3 -B rsc/verify.py --mode servux --eula-file ../rsc-test/eula.txt --servux
 
 ### 对照 Lophine
 
-`--mode all` 已包含包内接口与资源检查，以下独立命令还会读取上游源码。要复现本次对照，需有一个检出到 `ver/26.3` 的 `066b3d2` 的 Lophine 副本。将示例路径替换为该目录。比较内容包括配置模块、类型、默认值、重启标记、协议映射、规则元数据、插件 API、内置脚本、AMS 和 TIS 语言文件及 Org 动作文本。构建和运行 Leaves 均无需上游目录。
+`--mode all` 已包含包内接口与资源检查，以下独立命令还会读取上游源码。要复现本次对照，需有一个检出到 `ver/26.3` 的 `066b3d2` 的 Lophine 副本。将示例路径替换为该目录。比较内容包括配置模块、类型、默认值、重启标记、协议映射、规则元数据、插件 API、内置脚本、AMS 和 TIS 语言文件及 Org 动作文本。构建和运行 RedVein 均无需上游目录。
 
 ```bash
 reference=../Lophine
 test "$(git -C "$reference" rev-parse HEAD)" = 066b3d2e7b519005a7b04331ad2cfde545412202 &&
 python3 -B rsc/check_reference.py "$reference" \
-  --jar leaves-server/build/libs/leaves-bundler-26.3-R0.1-SNAPSHOT.jar
+  --jar leaves-server/build/libs/redvein-bundler-26.3-R0.1-SNAPSHOT.jar
 ```
 
 ## 复原开发机的目录结构
 
-需要恢复工作区布局时，在空目录内将本轮 Git 备份中的 `port/gca-inventory-26.3` 分支克隆为 `source`，然后从该空目录执行以下命令。下列步骤只还原跟踪文件并应用补丁，实际 Jar 和本机备份单独保留。
+需要恢复工作区布局时，在空目录内将本轮 Git 备份中的 `main` 分支克隆为 `source`，然后从该空目录执行以下命令。下列步骤只还原跟踪文件并应用补丁，实际 Jar 和本机备份单独保留。
 
 ```sh
 export WORKSPACE="$PWD"

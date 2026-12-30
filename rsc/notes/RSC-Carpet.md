@@ -1,4 +1,10 @@
-# RSC-Leaves 的 Carpet 兼容性
+# RedVein 的 Carpet 兼容性
+
+## RedVein 26.3 R1
+
+本版继承 RSC-Leaves 的移植进度。运行代码 `b2a3c87`，主配置 `redvein.yml`。首次启动会改名迁移单份 `leaves.yml` 或 `Leaves.yml`。下方保留历史版本名、配置路径及当时的测试数据。
+
+[本版验收](../logs/redvein-26.3-checks.log) · [迁移步骤](../server/部署说明.md#从-rsc-leaves-升级) · [复测命令](../交接文档.md#复测整包)
 
 这份记录对应 Minecraft 26.3，供我在 RSC 服升级和回退时核对。`carpet-156`、`carpet-492`、`carpet-494` 保留各阶段的基线。用 `/carpet list implemented` 或[规则索引](Carpet规则索引.md)核对游戏功能、原版内置行为及测试项。
 
@@ -67,7 +73,7 @@ Leaves 保留自己的 Gradle 和 paperweight 补丁序列。上游依赖 Folia 
 
 ## 本服配置和协议
 
-- `leaves.yml` 中的 `settings.protocol.leaves-carpet-support` 控制握手、规则和客户端命令。默认关闭。停用时立即清掉会话，重新启用时要求在线玩家重新握手。服务端 `/carpet` 仍可使用。
+- `redvein.yml` 中的 `settings.protocol.leaves-carpet-support` 控制握手、规则和客户端命令。默认关闭。停用时立即清掉会话，重新启用时要求在线玩家重新握手。服务端 `/carpet` 仍可使用。
 - `carpet/general.yml` 保存常规规则。`movableAmethyst`、`creativeNoClip`、`renewableCoral`、`renewableDeepslate`、`renewableSponges`、`hopperCounters` 和 `hopperCountersUnlimitedSpeed` 共用 `leaves.yml`，避免双写。
 - 玩家直接输入 `/carpet <规则名> <值>` 或 `/carpet:carpet <规则名> <值>` 默认只在本次运行生效，点击「永久更改」执行 `setDefault`。菜单点选、控制台 `carpet` 和 `carpet:rule` 直接保存。通过 `carpet:hello` 的 `clientCommand` 直接改值默认只影响当前运行期，`setDefault` 或 `carpetAlwaysSetDefault` 可保存。重启项需要明确使用 `setDefault`。`carpetCommandPermissionLevel` 允许本机控制台及 4 级本人修改。`commandScriptACE` 同时验证调用者当前权限、新等级，持久化时再验证原默认等级。
 - 按 `Manager`、`Rule` 组合核对客户端协议。默认发出 521 组 Lophine 标识及 358 组 Leaves 兼容标识。显式开启 Org 隐藏功能时发出全部 533 + 370 组。计数包括扩展别名及 3 个 PCA 配置值，同一规则只维护一份服务端状态。`removed` 不上网。`language=auto` 按会话解析为具体语言。
