@@ -79,7 +79,7 @@ __on_player_disconnects(p, reason) -> (global_leaves += 1; global_reason = reaso
             try:
                 channels(client)
                 counts(attempt, attempt - 1)
-                op['chat']('leaves reload', 'Leaves config reload complete')
+                op['chat']('leaves reload', 'RedVein config reload complete')
                 issue(setting + 'true')
                 counts(attempt, attempt - 1)
                 events = channels(client)

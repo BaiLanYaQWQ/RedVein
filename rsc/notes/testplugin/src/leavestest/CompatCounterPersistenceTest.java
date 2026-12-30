@@ -98,13 +98,14 @@ final class CompatCounterPersistenceTest {
             carpetFile.set(null, migration);
             legacyRules(migration, oldGeneral);
             String oldTitle = "Leaves Carpet Phase 2。未移植的行为仅保存和同步规则。";
-            for (String title : List.of(oldTitle, oldTitle + " (custom)")) {
+            String rscTitle = "RSC-Leaves Carpet。默认隐藏的 Org 规则也会保存在此文件。";
+            for (String title : List.of(oldTitle, rscTitle, oldTitle + " (custom)", rscTitle + " (custom)")) {
                 var config = new YamlConfiguration();
                 config.loadFromString(oldGeneral.saveToString());
                 config.options().setHeader(List.of(title, "user note"));
                 config.save(migration.toFile());
                 CarpetConfigLifecycle.prepareReload();
-                String expected = title.equals(oldTitle) ? "RSC-Leaves Carpet。默认隐藏的 Org 规则也会保存在此文件。" : title;
+                String expected = title.equals(oldTitle) || title.equals(rscTitle) ? "RedVein Carpet。默认隐藏的 Org 规则也会保存在此文件。" : title;
                 check(Files.readString(migration).startsWith("# " + expected + "\n# user note\n"), "exact header migration");
             }
             var stale = new YamlConfiguration();

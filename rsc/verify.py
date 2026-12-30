@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the bundled Leaves/Carpet probes in disposable, loopback-only 26.3 worlds."""
+"""Run the bundled RedVein/Carpet probes in disposable, loopback-only 26.3 worlds."""
 from __future__ import annotations
 
 import argparse
@@ -21,7 +21,7 @@ import zipfile
 RSC = Path(__file__).resolve().parent
 REPO = RSC.parent
 TEST = RSC / 'notes/testplugin'
-BUNDLE = REPO / 'leaves-server/build/libs/leaves-bundler-26.3-R0.1-SNAPSHOT.jar'
+BUNDLE = REPO / 'leaves-server/build/libs/redvein-bundler-26.3-R0.1-SNAPSHOT.jar'
 JVM_FLAGS = ('-Xms384M', '-Xmx2G', '-XX:ActiveProcessorCount=4', '-Dterminal.jline=false', '-Dterminal.ansi=false')
 PROBES = ('carpet.phase1.test', 'carpet.phase2.test', 'carpet.phase3.test', 'carpet.phase4.test',
           'carpet.test.config.writes', 'carpet.test.ams.writes',
@@ -91,7 +91,7 @@ def extract_libraries(libraries, jar):
                 with bundle.open(member) as source, path.open('xb') as target:
                     shutil.copyfileobj(source, target)
                 paths.append(str(path))
-    require(paths, 'Supply the Leaves bundler jar built by :leaves-server:createBundlerJar')
+    require(paths, 'Supply the RedVein bundler jar built by :leaves-server:createBundlerJar')
     return paths
 
 
@@ -216,13 +216,13 @@ simulation-distance=3
         raise TimeoutError(f'{self.log.name} waiting for {token}')
 
     @contextmanager
-    def boot(self, label, flags=(), probes=False, *, launcher=False):
+    def boot(self, label, flags=(), probes=False, *, launcher=False, arguments=()):
         self.log = self.work / (label + '.log')
         print(f'{self.case}/{label} on 127.0.0.1:{self.port}', flush=True)
         java = [jdk('java'), *JVM_FLAGS, *flags]
         if probes:
             java.extend(f'-D{probe}=true' for probe in PROBES)
-        command = [*java, '-jar', self.jar, 'nogui']
+        command = [*java, '-jar', self.jar, 'nogui', *arguments]
         environment = None
         if launcher:
             require(not probes and not flags and self.case == 'clip', 'Unexpected launcher arguments')
@@ -236,7 +236,7 @@ simulation-distance=3
                 self.wait_for('Done (', 210)
                 if probes:
                     self.wait_for('[USE] 结论: 能吃 ✓  消耗=1')
-                    markers = ['[PAPER] PASS', '[API] PASS snapshots', '[PHASE2] PASS', '[PHASE4] PASS',
+                    markers = ['[REDVEIN] PASS', '[PAPER] PASS', '[API] PASS snapshots', '[PHASE2] PASS', '[PHASE4] PASS',
                                '[GCA] PASS packet vetoes', '[FAKE] PASS', '[FAKE] PASS Org profiles v0-v5', '[COUNTER] PASS atomic configuration',
                                '[COUNTER] PASS string farm', '[COUNTER] PASS single and double chest 27/54',
                                '[FAKE] PASS teleport cancellation', '[LOG] PASS', 'native Ctrl+Q (both values',
@@ -284,7 +284,7 @@ simulation-distance=3
             self.client('batch2wire', name, check)
 
     def configure(self):
-        self.write('leaves.yml', """settings:
+        self.write('redvein.yml', """settings:
   modify:
     fakeplayer:
       enable: true
@@ -306,7 +306,12 @@ anticheat:
 
     def cold_start(self, *, launcher=False):
         with self.boot('cold', launcher=launcher):
-            leaves = (self.directory / 'leaves.yml').read_text()
+            leaves = (self.directory / 'redvein.yml').read_text()
+            require('    server-mod-name: RedVein' in leaves and not (self.directory / 'leaves.yml').exists(),
+                    'Fresh installation created the wrong brand or an extra config')
+            self.console('version')
+            self.wait_for('This server is running RedVein version 26.3-', 20)
+            self.wait_for('https://github.com/BaiLanYaQWQ/RedVein/releases/latest', 20)
             paper = (self.directory / 'config/paper-global.yml').read_text()
             rules = (self.directory / 'carpet/general.yml').read_text()
             require('    leaves-carpet-support: false\n' in leaves, 'Carpet must default to disabled')
@@ -354,12 +359,12 @@ anticheat:
             return re.findall(r'(?m)^ +([a-z-]+): (true|false|[0-9]+)$', section(text))
 
         def config():
-            return (self.directory / 'leaves.yml').read_text(encoding='utf8')
+            return (self.directory / 'redvein.yml').read_text(encoding='utf8')
 
         with self.boot('defaults'):
             original = config()
             require('    leaves-carpet-support: false\n' in original, 'Servux requires an unrelated Carpet opt-in')
-            sample = (RSC / 'server/leaves.yml.sample').read_text(encoding='utf8')
+            sample = (RSC / 'server/redvein.yml.sample').read_text(encoding='utf8')
             require(options(original) == options(sample), 'Servux defaults and sample differ')
             require(dict(options(original)) == {
                 'structure-protocol': 'true', 'entity-protocol': 'true', 'hud-metadata-protocol': 'true',
@@ -368,7 +373,7 @@ anticheat:
             }, 'Unexpected Servux defaults')
             self.client('compat_servux_wire')
         off = original.replace(section(original), section(original).replace(': true', ': false'))
-        self.write('leaves.yml', off)
+        self.write('redvein.yml', off)
         with self.boot('disabled'):
             require(options(config()) == options(off), 'Servux switches changed on restart')
             self.client('compat_servux_wire', 'disabled')
@@ -383,13 +388,13 @@ anticheat:
                   '"biome":"minecraft:plains","structure_overrides":["minecraft:villages"]}']
         self.write('server.properties', '\n'.join(lines) + '\n')
         shared = original.replace('hud-metadata-protocol-share-seed: false', 'hud-metadata-protocol-share-seed: true')
-        self.write('leaves.yml', shared)
+        self.write('redvein.yml', shared)
         with self.boot('village'):
             require(options(config()) == options(shared), 'Explicit share-seed changed on restart')
             self.client('compat_servux_wire', 'village')
 
         if self.servux_mods:
-            self.write('leaves.yml', original)
+            self.write('redvein.yml', original)
             self.published_servux_codec()
 
     def published_servux_codec(self):
@@ -423,7 +428,60 @@ anticheat:
             self.client('compat_servux_wire', 'published')
         run_codec('decode')
 
+    def brand(self):
+        """Legacy files stay writable. The CLI, current file and legacy file have explicit precedence."""
+        legacy = self.directory / 'leaves.yml'
+        current = self.directory / 'redvein.yml'
+        self.write('leaves.yml', """config-version: 6
+settings:
+  misc:
+    server-mod-name: Leaves
+    auto-update:
+      enable: true
+  protocol:
+    leaves-carpet-support: true
+    servux:
+      entity-protocol: false
+""")
+        with self.boot('upgrade'):
+            require(not current.exists(), 'A second config shadowed the legacy installation')
+            data = legacy.read_text()
+            require('server-mod-name: RedVein' in data and 'entity-protocol: false' in data
+                    and 'leaves-carpet-support: true' in data, 'Legacy settings changed')
+            self.console('redvein config misc.server-mod-name')
+            self.wait_for('Config misc.server-mod-name value is RedVein', 15)
+            self.console('leaves reload')
+            self.wait_for('RedVein config reload complete', 15)
+            self.console('redvein update')
+            self.wait_for('RedVein releases: https://github.com/BaiLanYaQWQ/RedVein/releases/latest', 15)
+            self.console('carpet hopperCounters')
+            self.wait_for('leaves.yml: settings.', 15)
+            self.console('carpet setDefault hopperCounters true')
+            self.wait_for('hopperCounters = true', 15)
+        require('    hopper-counter:\n      enable: true' in legacy.read_text()
+                and not current.exists(), 'Shared rule saved in the wrong file')
+        with self.boot('restart'):
+            self.console('carpet hopperCounters')
+            self.wait_for('hopperCounters = true', 15)
+            self.console('redvein reload')
+            self.wait_for('RedVein config reload complete', 15)
+        snapshot = legacy.read_bytes()
+        self.write('redvein.yml', 'config-version: 6\nsettings:\n  misc:\n    server-mod-name: CustomRSC\n')
+        with self.boot('both'):
+            self.console('leaves config misc.server-mod-name')
+            self.wait_for('Config misc.server-mod-name value is CustomRSC', 15)
+        settings = current.read_bytes()
+        for alias in ('leaves', 'redvein'):
+            with self.boot(alias, arguments=('--' + alias + '-settings', 'instance.yml')):
+                self.console('redvein config misc.server-mod-name')
+                self.wait_for('Config misc.server-mod-name value is RedVein', 15)
+            require((self.directory / 'instance.yml').is_file(), f'{alias} explicit config missing')
+        require(legacy.read_bytes() == snapshot and current.read_bytes() == settings, 'A non-selected file changed')
+        print('PASS legacy upgrade, shared rule restart, aliases, custom brand, file and CLI precedence', flush=True)
+
     def check(self):
+        if self.case == 'brand':
+            return self.brand()
         if self.case == 'servux':
             return self.servux()
         if self.case == 'full':
@@ -431,7 +489,7 @@ anticheat:
         if self.case in ('gca', 'suppression'):
             # Exercise normal packets with only Carpet enabled. No test plugin or /bot settings.
             self.write(self.case + '-test-only', 'disposable')
-            self.write('leaves.yml', 'settings:\n  protocol:\n    leaves-carpet-support: true\n')
+            self.write('redvein.yml', 'settings:\n  protocol:\n    leaves-carpet-support: true\n')
             with self.boot('menus' if self.case == 'gca' else 'portal'):
                 self.client('compat_' + self.case + '_wire')
                 if self.case == 'suppression':
@@ -555,14 +613,14 @@ __command() -> 'rsc-app-alive';
 
     def check_saved_flags(self, value):
         rules = carpet_defaults((self.directory / 'carpet/general.yml').read_text(encoding='utf8'))
-        leaves = (self.directory / 'leaves.yml').read_text(encoding='utf8')
+        leaves = (self.directory / 'redvein.yml').read_text(encoding='utf8')
         for name in ('carpet.ctrlQCraftingFix', 'ams.testRule'):
             require(rules.get(name) == value, f'{name} did not persist as {value}')
         require(not any(key.endswith('.hopperCounters') for key in rules), 'Shared setting duplicated')
         # Leaves does not promise any order for sibling keys in this section.
         block = re.search(r'(?m)^    hopper-counter:\n((?:      [^\n]*\n)+)', leaves)
         require(block and re.findall(r'(?m)^      enable: (\w+)$', block[1]) == [value],
-                f'hopperCounters did not persist as {value} in leaves.yml')
+                f'hopperCounters did not persist as {value} in redvein.yml')
 
 
 def probe(main_class, name, extra=''):
@@ -587,8 +645,8 @@ def storage_checks(root, args):
         legacy = case == 'legacy-bot'
         server.write('leaves-legacy-bot-test-only' if legacy else 'leaves-mail-test-only', 'disposable\n')
         if legacy:
-            path = server.directory / 'leaves.yml'
-            server.write('leaves.yml', path.read_text().replace('      enable: true\n',
+            path = server.directory / 'redvein.yml'
+            server.write('redvein.yml', path.read_text().replace('      enable: true\n',
                          '      enable: true\n      resident-fakeplayer: true\n      manual-save-and-load: true\n', 1))
             server.write('carpet/general.yml', 'carpet:\n  fakePlayerResident: true\n  commandPlayer: ops\n')
         install_plugin(server.directory, probe(plugin, 'LegacyBotProbe' if legacy else 'MailDraftProbe'))
@@ -602,8 +660,8 @@ def storage_checks(root, args):
 def bot_checks(root, args):
     server = Server(root, 'aliases', args)
     server.configure()
-    path = server.directory / 'leaves.yml'
-    server.write('leaves.yml', path.read_text().replace('  modify:\n', '  modify:\n    hopper-counter:\n      enable: true\n'))
+    path = server.directory / 'redvein.yml'
+    server.write('redvein.yml', path.read_text().replace('  modify:\n', '  modify:\n    hopper-counter:\n      enable: true\n'))
     server.write('config/carpetorgaddition/carpet-org-addition.json', json.dumps({
         'enableHiddenFunction': True, 'player_action_max_sorting_items': 2,
         'custom_command_name': {'playerAction': ['playerAction', 'pa'], 'playerManager': ['playerManager', 'pmgr'],
@@ -647,13 +705,13 @@ permissions:
 def clip_check(root, args):
     """Start the deployable artifact with a verified local copy of the vanilla server."""
     server = Server(root, 'clip', args)
-    server.jar = (args.clip or BUNDLE.with_name('leaves-leavesclip-26.3-R0.1-SNAPSHOT.jar')).resolve(strict=True)
+    server.jar = (args.clip or BUNDLE.with_name('redvein-leavesclip-26.3-R0.1-SNAPSHOT.jar')).resolve(strict=True)
     with zipfile.ZipFile(args.jar) as bundle, zipfile.ZipFile(server.jar) as clip:
         for member in ('META-INF/versions.list', 'META-INF/libraries.list'):
             require(clip.read(member) == bundle.read(member), f'Clip and bundler differ in {member}')
         download, _, filename = clip.read('META-INF/download-context').decode().strip().split('\t')
         expected, version, jar = clip.read('META-INF/versions.list').decode().strip().split('\t')
-        require(version == '26.3' and jar == '26.3/leaves-26.3.jar' and filename == 'mojang_26.3.jar',
+        require(version == '26.3' and jar == '26.3/redvein-26.3.jar' and filename == 'mojang_26.3.jar',
                 'Unexpected artifact metadata')
     vanilla = args.mojang_server or REPO / 'leaves-server/.gradle/caches/paperweight/taskCache/downloadServerJar.jar'
     require(hashlib.sha256(vanilla.read_bytes()).hexdigest() == download, 'Mojang server hash differs from Leavesclip')
@@ -661,11 +719,11 @@ def clip_check(root, args):
     installed = server.directory / 'versions' / jar
     if os.name == 'posix' and shutil.which('bash'):
         shutil.copy2(RSC / 'server/start.sh', server.directory / 'start.sh')
-        shutil.copyfile(server.jar, server.directory / 'leaves-26.3.jar')
+        shutil.copyfile(server.jar, server.directory / 'redvein-26.3.jar')
         server.cold_start(launcher=True)
         require(hashlib.sha256(installed.read_bytes()).hexdigest() == expected, 'Launcher installed wrong server')
-        settings = (server.directory / 'leaves.yml').read_text()
-        server.write('leaves.yml', settings.replace('    leaves-carpet-support: false', '    leaves-carpet-support: true'))
+        settings = (server.directory / 'redvein.yml').read_text()
+        server.write('redvein.yml', settings.replace('    leaves-carpet-support: false', '    leaves-carpet-support: true'))
         with server.boot('enabled', launcher=True):
             server.console("script run logger('RSC_LAUNCH_RESULT ' + (6*7))")
             server.wait_for('RSC_LAUNCH_RESULT 42', 15)
@@ -691,10 +749,10 @@ def clip_check(root, args):
 
 
 def main():
-    cases = ['full', 'legacy', 'hidden', 'owner', 'bots', 'gca', 'suppression', 'servux', 'rules', 'clock',
+    cases = ['brand', 'full', 'legacy', 'hidden', 'owner', 'bots', 'gca', 'suppression', 'servux', 'rules', 'clock',
              'gameplay', 'string', 'storage', 'clip']
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--jar', type=Path, default=BUNDLE, help='built Leaves bundler jar')
+    parser.add_argument('--jar', type=Path, default=BUNDLE, help='built RedVein bundler jar')
     parser.add_argument('--eula-file', type=Path, required=True, help='existing accepted test server eula.txt')
     parser.add_argument('--mode', choices=[*cases, 'all'], default='full')
     parser.add_argument('--clip', type=Path, help='built Leavesclip for --mode clip or --mode all')
@@ -711,14 +769,14 @@ def main():
     require(re.search(r'(?mi)^\s*eula\s*=\s*true\s*$', args.eula_file.read_text()), 'Supply an accepted test EULA file')
     require((REPO / 'leaves-server/src/minecraft/java/net/minecraft/network/protocol/game/GameProtocols.java').is_file(),
             'Apply the patches first with ./gradlew applyAllPatches')
-    root = Path(tempfile.mkdtemp(prefix='rsc-leaves-check-'))
+    root = Path(tempfile.mkdtemp(prefix='redvein-check-'))
     print(f'Sandbox {root}', flush=True)
     try:
         modes = cases if args.mode == 'all' else [args.mode]
         run_logged([sys.executable, '-B', TEST / 'check_languages.py'], root / 'translations.log', cwd=REPO)
         run_logged([sys.executable, '-B', RSC / 'check_reference.py', '--jar', args.jar], root / 'bundle-api.log', cwd=REPO)
         print('PASS bundled plugin API references and language files', flush=True)
-        if args.mode not in ('owner', 'clip', 'gca', 'servux'):
+        if args.mode not in ('brand', 'owner', 'clip', 'gca', 'servux'):
             compile_probes(root, args.jar)
         for case in modes:
             if case == 'clip':

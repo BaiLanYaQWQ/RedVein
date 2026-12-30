@@ -10,7 +10,7 @@ import tempfile
 
 from compat_counter_owner import Client, config, saved, world
 
-leaves = world / 'leaves.yml'
+leaves = world / 'redvein.yml'
 scripts = world / 'world/scripts'
 app = scripts / 'rsc_rule_sources.sc'
 if (any(path.is_symlink() or not path.resolve().is_relative_to(world.resolve())
@@ -78,7 +78,7 @@ def event(name, new, actor='RuleOwner'):
 
 
 def reload():
-    chat('leaves reload', 'Leaves config reload complete')
+    chat('leaves reload', 'RedVein config reload complete')
 
 
 def test_changes():
@@ -115,7 +115,7 @@ def test_shared():
             owner.command(name + ' ' + new)
             current(name, new)
             event(name, new)
-        assert leaves.read_text() == before, 'temporary settings changed leaves.yml'
+        assert leaves.read_text() == before, 'temporary settings changed redvein.yml'
         changed = []
         for index, line in enumerate(before.splitlines()):
             if index not in indices:

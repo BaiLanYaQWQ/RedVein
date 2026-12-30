@@ -78,9 +78,9 @@ if sys.argv[3] in ('protocol','languagewire','commands','gate','scriptwire','rul
    send(ids['SERVERBOUND_CHAT_COMMAND'],string(setting+value))
    target='leaves-carpet-support: '+value
    end=time.time()+4
-   while time.time()<end and target not in Path('.verify/leaves.yml').read_text():
+   while time.time()<end and target not in Path('.verify/redvein.yml').read_text():
     time.sleep(0.05)
-   assert target in Path('.verify/leaves.yml').read_text(),target
+   assert target in Path('.verify/redvein.yml').read_text(),target
   toggle('false')
   payload('hello',{'420':'disabled'})
   payload('rule',{'Rule':'fakePlayerAutoFish','Value':'true'})
@@ -271,7 +271,7 @@ def button(component, label):
 def change_offer(key, value, code='en_us', pending=False, expected=None):
  t=translations(code); parts=[]
  command='/carpet setDefault '+key+' '+(expected or value)
- file='leaves.yml' if key in ('hopperCounters','movableAmethyst') else 'carpet/general.yml'
+ file='redvein.yml' if key in ('hopperCounters','movableAmethyst') else 'carpet/general.yml'
  response=chat('carpet '+key+' '+value, t['settings.command.change_permanently'],command,file,
                t['menu.pending' if pending else 'menu.temporary'],components=parts)
  target=button(parts[0],t['settings.command.change_permanently'])
@@ -621,12 +621,12 @@ if mode=='saveclick':
   finally:
    chat('carpet removeDefault '+key,key)
   assert ('\n  '+key+': '+default+'\n') in rules.read_text(),key
- before=Path('.verify/leaves.yml').read_text()
+ before=Path('.verify/redvein.yml').read_text()
  try:
   target=change_offer('hopperCounters','true')
-  assert Path('.verify/leaves.yml').read_text()==before
+  assert Path('.verify/redvein.yml').read_text()==before
   chat(target,'hopperCounters')
-  assert Path('.verify/leaves.yml').read_text()!=before
+  assert Path('.verify/redvein.yml').read_text()!=before
  finally:chat('carpet removeDefault hopperCounters','hopperCounters')
  parts=[]
  chat('carpet stringDupeReintroduced','/carpet setDefault stringDupeReintroduced true',components=parts)

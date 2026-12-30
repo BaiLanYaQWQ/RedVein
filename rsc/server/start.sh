@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Leaves 26.3 启动脚本（dev/26.3 @ 61984ac）
+# RedVein 26.3 启动脚本
 # 需要 Java 25+；首次启动会从 Mojang 下载 26.3 原版 jar 并打补丁到 versions/
 #
 # 内存可通过环境变量调整：MEMORY=8G ./start.sh
@@ -25,7 +25,7 @@ fi
 # 版本检查：必须 Java 25+
 JAVA_MAJOR="$("$JAVA_BIN" -version 2>&1 | awk -F '"' '/version/ {print $2}' | cut -d. -f1)"
 if [[ "${JAVA_MAJOR:-0}" -lt 25 ]]; then
-  echo "当前 Java 主版本为 ${JAVA_MAJOR:-未知}，Leaves 26.3 需要 Java 25 或更高" >&2
+  echo "当前 Java 主版本为 ${JAVA_MAJOR:-未知}，RedVein 26.3 需要 Java 25 或更高" >&2
   exit 1
 fi
 
@@ -37,4 +37,4 @@ exec "$JAVA_BIN" -Xms"$MEMORY" -Xmx"$MEMORY" \
   -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 \
   -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem \
   -XX:MaxTenuringThreshold=1 -Dusing.aikars.flags=https://mcflags.emc.gs -Daikars.new.flags=true \
-  -jar leaves-26.3.jar nogui
+  -jar redvein-26.3.jar nogui

@@ -1,6 +1,6 @@
-# RSC-Leaves Carpet。默认隐藏的 Org 规则也会保存在此文件。
+# RedVein Carpet。默认隐藏的 Org 规则也会保存在此文件。
 # Carpet 假人规则独立保存，不修改 Leaves /bot 的设置。
-# 下列共享项仅在 leaves.yml 保存：creativeNoClip, hopperCounters, hopperCountersUnlimitedSpeed, movableAmethyst, renewableCoral, renewableDeepslate, renewableSponges
+# 下列共享项仅在 redvein.yml 保存：creativeNoClip, hopperCounters, hopperCountersUnlimitedSpeed, movableAmethyst, renewableCoral, renewableDeepslate, renewableSponges
 # experimentalMinecartEnabled、largeShulkerBox 重启生效。仅 4 级玩家本人或本机控制台可通过命令修改 carpetCommandPermissionLevel。
 
 org:

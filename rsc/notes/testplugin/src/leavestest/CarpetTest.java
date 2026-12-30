@@ -104,6 +104,16 @@ public final class CarpetTest implements Listener {
 
     public static String run() {
         if (Boolean.getBoolean("carpet.testPaperStartup")) {
+            var build = io.papermc.paper.ServerBuildInfo.buildInfo();
+            check("RedVein".equals(Bukkit.getName()) && "RedVein".equals(build.brandName())
+                && "redvein:redvein".equals(build.brandId().asString()), "RedVein server brand");
+            check(build.isBrandCompatible(net.kyori.adventure.key.Key.key("leavesmc:leaves"))
+                && build.isBrandCompatible(io.papermc.paper.ServerBuildInfo.BRAND_PAPER_ID)
+                && !build.isBrandCompatible(net.kyori.adventure.key.Key.key("other:server")), "compatible parent brands");
+            check("RedVein".equals(net.minecraft.server.MinecraftServer.getServer().getServerModName()),
+                "Minecraft client brand");
+            check(CarpetServerProtocol.VERSION.startsWith("carpet-redvein-"), "Carpet server version");
+            Bukkit.getLogger().info("[REDVEIN] PASS Minecraft, Bukkit, Paper, Leaves and Carpet brands");
             check(System.getProperty("paper.disableStartupVersionCheck") == null, "unexpected JVM override");
             check(!io.papermc.paper.configuration.GlobalConfiguration.get().updateChecker.enabled, "startup update checker enabled");
             Bukkit.getLogger().info("[PAPER] PASS startup version check disabled by configuration without a JVM override");

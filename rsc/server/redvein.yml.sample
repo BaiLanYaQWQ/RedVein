@@ -1,4 +1,4 @@
-# Configuration file for Leaves.
+# Configuration file for RedVein.
 
 settings:
   modify:
@@ -304,7 +304,7 @@ settings:
     # 指定精确放置协议类型。 'NONE' 关闭精确放置协议。
     xaero-map-protocol: false
     # 是否开启 Xaero 的世界地图 协议支持。
-    xaero-map-server-id: -1269052074
+    xaero-map-server-id: 0
     # Xaero 的世界地图使用此唯一标识符确定服务器，请确保每个服务器使用唯一的标识符。 这是一个 int 范围内的随机值。如果你不清楚这个范围，请使用服务器生成的随机值。
     leaves-carpet-support: false
     # 是否开启 Carpet 客户端握手和规则同步。客户端修改规则需要 leaves.command.carpet 权限；此开关不影响服务端 /carpet 命令。
@@ -322,15 +322,15 @@ settings:
       # 异步 KeepAlive 响应允许的最长时间，单位为秒，必须大于 0。
     auto-update:
       enable: false
-      # 是否开启服务端自动更新。开启后在设定的时间自动检查并下载新版本，此项需要重启服务器后生效。自动更新并非完全安全，请自行承担数据风险。
+      # 保留旧配置。RedVein 不从 Leaves 自动替换核心，用 /redvein update 查看发布页。
       download-source: application
-      # 指定自动更新的下载源。 'application' 从 Leaves 官方接口获取， 'cloud' 从云端镜像获取。
+      # 旧版 Leaves 下载源，仅保留配置。
       allow-experimental: false
-      # 是否允许自动更新到实验性版本。
+      # 旧版实验性更新选项，仅保留配置。
       time:
       - '14:00'
       - '2:00'
-      # 自动检查更新的时间点，格式为 'HH:mm'，可填写多个。
+      # 旧版自动更新时间，仅保留配置。
     extra-yggdrasil-service:
       enable: false
       # 是否开启额外的 Yggdrasil 验证服务器。
@@ -347,10 +347,10 @@ settings:
     # 在服务器完全启动前是否不响应客户端请求。
     server-lang: en_us
     # 指定服务端的语言。 'en_us' 英语（美国） 'zh_cn' 简体中文（中国）
-    server-mod-name: Leaves
-    # 指定服务端名称。
+    server-mod-name: RedVein
+    # 客户端显示的服务端名称，默认 RedVein。
     bstats-privacy-mode: false
-    # 是否开启 bStats 隐私模式。开启后，Leaves 将停止收集服务端版本、游玩人数、Java 版本等用户信息。
+    # 是否开启 bStats 隐私模式。开启后，RedVein 将停止收集服务端版本、游玩人数、Java 版本等用户信息。
     force-minecraft-command: false
     # 是否令插件命令不覆盖原版指令。
     leaves-packet-event: false
@@ -376,4 +376,4 @@ settings:
     # 指定服务器使用何种实体碰撞计算方式。 'BLOCK_SHAPE_VANILLA' 对于方块使用 Paper 的计算方式，其它使用原版的计算方式，兼顾性能优化和遵循原版。
     stacked-container-destroyed-drop: true
     # 堆叠容器物品被摧毁时，是否按照堆叠数量分别掉落每个容器中的物品。
-config-version: 6
+config-version: 7

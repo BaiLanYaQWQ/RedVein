@@ -10,7 +10,7 @@ from carpet_wire import check_rules, expected_rules, read_tag
 
 world = Path('.verify')
 general = world / 'carpet/general.yml'
-leaves = world / 'leaves.yml'
+leaves = world / 'redvein.yml'
 assets = Path('source/leaves-server/src/main/resources/assets/carpet')
 index = Path('notes/Carpet规则索引.md')
 # Use non-destructive, non-default legal values. Some upstream option lists only contain the default.
