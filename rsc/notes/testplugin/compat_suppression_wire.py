@@ -58,14 +58,14 @@ class Observer(Client):
         time.sleep(0.16)
         self.run('execute if block ' + SOURCE + ' air')
 
-    def verify_warning(self, block, *, silent=False):
+    def verify_warning(self, block, *, silent=False, cause='SOE'):
         self.sync()
-        lines = [raw for raw in self.messages if b'SOE' in raw]
+        lines = [raw for raw in self.messages if b'x:10' in raw and b'y:163' in raw]
         assert len(lines) == (0 if silent else 1), lines
         if silent:
             return
         terms = ['yellow', 'minecraft:overworld', 'x:10', 'y:163', 'z:9',
-                 self.strings['suppression.triggered'] % self.strings['suppression.cause.SOE'],
+                 self.strings['suppression.triggered'] % self.strings['suppression.cause.' + cause],
                  self.strings['suppression.overworld'], self.strings['suppression.player'] % 'CarpetTester']
         if block:
             terms.extend((block.upper(), self.strings['suppression.' + ('rail' if block == 'powered_rail' else 'wire')]))
@@ -85,30 +85,38 @@ def portal(run, intact):
     run('execute ' + checks)
 
 
-def slice_portal(actor, other, enabled):
+def slice_portal(actor, other, mode):
+    enabled = mode != 'off'
     run = actor.run
     run('fill ' + BOX + ' air strict', None)
     run('fill 11 161 9 14 165 9 obsidian')
     run('fill 12 162 9 13 164 9 air')
     run('setblock 12 162 9 fire')
     portal(run, True)
-    run('carpet updateSuppressionSimulator ' + ('StackOverflowError' if enabled else 'false'))
-    arm(run)
+    run('carpet updateSuppressionSimulator ' + ('StackOverflowError' if mode == 'tis' else 'false'), None)
+    if mode == 'ams':
+        run('setblock ' + RAIL + ' gold_block strict')
+        run('carpet customBlockUpdateSuppressor minecraft:gold_block')
+    else:
+        arm(run)
     for viewer in (actor, other):
         viewer.sync()
         viewer.messages.clear()
     actor.break_block()
     portal(run, enabled)
     for viewer in (actor, other):
-        viewer.verify_warning(None, silent=not enabled)
+        viewer.verify_warning(None, silent=not enabled, cause='Suppression' if mode == 'ams' else 'SOE')
     if enabled:
         time.sleep(0.4)
         portal(run, True)
-        run('carpet updateSuppressionSimulator false')
+        if mode == 'ams':
+            run('carpet customBlockUpdateSuppressor none')
+        else:
+            run('carpet updateSuppressionSimulator false')
         run('setblock ' + RAIL + ' air strict')
         run('setblock ' + SOURCE + ' stone')
         portal(run, False)
-    print('PASS', 'portal slice, persistence and normal update recovery' if enabled else 'ordinary broken frame collapses')
+    print('PASS', mode, 'portal slice, persistence and normal update recovery' if enabled else 'ordinary broken frame collapses')
 
 
 def break_source(actor, other, block, mode='true'):
@@ -139,8 +147,8 @@ def exercise(actor, other):
     run('fill 8 160 6 16 160 14 stone')
     run('tp @s 11.5 161 12.5 180 -18')
     actor.sync()
-    slice_portal(actor, other, False)
-    slice_portal(actor, other, True)
+    for mode in ('off', 'tis', 'ams'):
+        slice_portal(actor, other, mode)
     run('carpet updateSuppressionSimulator StackOverflowError')
     for a, b in [('zh_cn', 'en_us'), ('fr_fr', 'zh_tw'), ('es_ar', 'pt_br')]:
         actor.locale(a)
@@ -173,6 +181,7 @@ if __name__ == '__main__':
     finally:
         try:
             player.run('carpet updateSuppressionSimulator false', None)
+            player.run('carpet customBlockUpdateSuppressor none', None)
             player.run('fill 8 160 6 16 166 14 air strict', None)
             player.run('carpet yeetUpdateSuppressionCrash false', None)
             player.run('carpet amsUpdateSuppressionCrashFix false', None)

@@ -28,13 +28,34 @@ public class TestPlugin extends JavaPlugin {
         var spawn = Boolean.getBoolean("carpet.phase1.test") ? Bukkit.getWorlds().getFirst().getSpawnLocation().getChunk() : null;
         boolean force = spawn != null && !spawn.isForceLoaded();
         if (force) spawn.setForceLoaded(true);
-        getServer().getScheduler().runTaskLater(this, () -> {
-            try { report(); }
-            finally { if (force) spawn.setForceLoaded(false); }
-        }, 40L);
+        // The in-world fixtures can each load chunks or synchronously persist a player.
+        // Yield between groups, with all temporary rules restored, so the watchdog checks real stalls.
+        new org.bukkit.scheduler.BukkitRunnable() {
+            private final java.util.Iterator<PhaseOneTest.Part> parts = List.of(PhaseOneTest.Part.values()).iterator();
+            private StringBuilder summary;
+
+            @Override public void run() {
+                boolean next = false;
+                try {
+                    if (summary == null) {
+                        summary = report();
+                        next = Boolean.getBoolean("carpet.phase1.test");
+                    } else {
+                        summary.append(PhaseOneTest.run(parts.next()));
+                        next = parts.hasNext();
+                    }
+                    if (!next) finish(summary);
+                } finally {
+                    if (!next) {
+                        cancel();
+                        if (force) spawn.setForceLoaded(false);
+                    }
+                }
+            }
+        }.runTaskTimer(this, 40L, 1L);
     }
 
-    private void report() {
+    private StringBuilder report() {
         StringBuilder sb = new StringBuilder("\n========== LEAVES SELFTEST ==========\n");
         sb.append("[1] /bot 权限节点注册情况:\n");
         List<String> botPerms = new ArrayList<>();
@@ -64,7 +85,10 @@ public class TestPlugin extends JavaPlugin {
                 + "  canOpenInventory=" + org.leavesmc.leaves.LeavesConfig.modify.fakeplayer.canOpenInventory + "\n");
 
         sb.append(CarpetTest.run());
-        sb.append(PhaseOneTest.run());
+        return sb;
+    }
+
+    private void finish(StringBuilder sb) {
         sb.append(leavestest.PermTest.run());
         sb.append(leavestest.ButtonTest.run());
         leavestest.UseTest.run(this, sb);

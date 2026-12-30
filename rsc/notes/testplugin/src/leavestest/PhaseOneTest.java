@@ -39,26 +39,30 @@ final class PhaseOneTest {
         binding.field().set(null, binding.parse(value.toString()));
     }
 
-    static String run() {
+    enum Part { BASIC, WORLD, FAKE, INVENTORY, SCRIPTS, GAMEPLAY }
+
+    static String run(Part part) {
         if (!Boolean.getBoolean("carpet.phase1.test")) return "";
         var test = new PhaseOneTest();
         try {
-            var level = MinecraftServer.getServer().overworld();
-            if (GeneralCompatConfig.viewDistance >= 2) check(io.papermc.paper.FeatureHooks.getViewDistance(level) == GeneralCompatConfig.viewDistance, "view distance");
-            if (GeneralCompatConfig.simulationDistance >= 2) check(io.papermc.paper.FeatureHooks.getSimulationDistance(level) == GeneralCompatConfig.simulationDistance, "simulation distance");
-            if (Boolean.getBoolean("carpet.test.resume")) {
-                var bot = BotList.INSTANCE.getBotByName("PhaseBot");
-                check(bot != null && bot.isCarpetBot() && !bot.canOpenInventory() && bot.isResident(), "resume origin");
-                check(bot.getBotActions().stream().anyMatch(a -> a.getName().equals("attack")), "resume attack");
-                if (Boolean.getBoolean("carpet.phase2.test")) PhaseTwoTest.checkResume(bot);
-                Bukkit.getLogger().info("[PHASE1] PASS Carpet-only resume and attack after reboot");
+            if (part == Part.BASIC) {
+                var level = MinecraftServer.getServer().overworld();
+                if (GeneralCompatConfig.viewDistance >= 2) check(io.papermc.paper.FeatureHooks.getViewDistance(level) == GeneralCompatConfig.viewDistance, "view distance");
+                if (GeneralCompatConfig.simulationDistance >= 2) check(io.papermc.paper.FeatureHooks.getSimulationDistance(level) == GeneralCompatConfig.simulationDistance, "simulation distance");
+                if (Boolean.getBoolean("carpet.test.resume")) {
+                    var bot = BotList.INSTANCE.getBotByName("PhaseBot");
+                    check(bot != null && bot.isCarpetBot() && !bot.canOpenInventory() && bot.isResident(), "resume origin");
+                    check(bot.getBotActions().stream().anyMatch(a -> a.getName().equals("attack")), "resume attack");
+                    if (Boolean.getBoolean("carpet.phase2.test")) PhaseTwoTest.checkResume(bot);
+                    Bukkit.getLogger().info("[PHASE1] PASS Carpet-only resume and attack after reboot");
+                }
+                test.rules();
+                test.bots();
+                if (Boolean.getBoolean("carpet.test.errors")) test.commandErrors();
+                test.collisions();
+                new PhaseOneBatchTwoTest(test).run();
             }
-            test.rules();
-            test.bots();
-            if (Boolean.getBoolean("carpet.test.errors")) test.commandErrors();
-            test.collisions();
-            new PhaseOneBatchTwoTest(test).run();
-            if (Boolean.getBoolean("carpet.phase2.test")) {
+            if (part == Part.WORLD && Boolean.getBoolean("carpet.phase2.test")) {
                 new PhaseTwoTest(test).run();
                 new PhaseTwoInteractionTest(test).run();
                 new PhaseTwoSpawnTest(test).run();
@@ -68,18 +72,25 @@ final class PhaseOneTest {
                 for (Fixture fixture : List.<Fixture>of(new PhaseTwoUpdateTest(test)::run, new PhaseTwoRotationTest(test)::run,
                     new PhaseTwoTntTest(test)::run, new PhaseTwoLagSpawnTest(test)::run,
                     new PhaseTwoPistonTest(test)::run, new PhaseTwoPistonReloadTest(test)::run,
-                    new PhaseTwoChestTest(test)::run, new PhaseTwoExplosionTest(test)::run, PhaseTwoPlayerSpawnTest::run, new CompatFakeTest(test)::run,
-                    new CompatGcaTest(test)::run, new CompatLogTest(test)::run, new CompatCounterTest(test)::run)) {
+                    new PhaseTwoChestTest(test)::run, new PhaseTwoExplosionTest(test)::run, PhaseTwoPlayerSpawnTest::run)) {
                     try { fixture.run(); }
                     catch (Exception | AssertionError failure) { failures.addSuppressed(failure); }
                 }
                 if (failures.getSuppressed().length != 0) throw failures;
             }
-            AssertionError failures = new AssertionError("Phase 3/4 regression");
-            if (Boolean.getBoolean("carpet.phase3.test") && org.leavesmc.leaves.carpet.CarpetScriptCommand.fullEnabled()) {
+            if (part == Part.FAKE && Boolean.getBoolean("carpet.phase2.test")) {
+                new CompatFakeTest(test).run();
+            }
+            if (part == Part.INVENTORY && Boolean.getBoolean("carpet.phase2.test")) {
+                new CompatGcaTest(test).run();
+                new CompatLogTest(test).run();
+                new CompatCounterTest(test).run();
+            }
+            AssertionError failures = new AssertionError(part + " regression");
+            if (part == Part.SCRIPTS && Boolean.getBoolean("carpet.phase3.test") && org.leavesmc.leaves.carpet.CarpetScriptCommand.fullEnabled()) {
                 try { CompatScarpetTest.run(); }
                 catch (Exception | AssertionError failure) { failures.addSuppressed(failure); }
-            } else if (Boolean.getBoolean("carpet.phase3.test")) {
+            } else if (part == Part.SCRIPTS && Boolean.getBoolean("carpet.phase3.test")) {
                 for (Fixture fixture : List.<Fixture>of(new PhaseThreeScriptTest(test)::run,
                     new PhaseThreeEntityTest(test)::run, new PhaseThreeInventoryTest(test)::run,
                     new PhaseThreeScoreboardTest(test)::run, new PhaseThreeEnvironmentTest(test)::run)) {
@@ -87,7 +98,7 @@ final class PhaseOneTest {
                     catch (Exception | AssertionError failure) { failures.addSuppressed(failure); }
                 }
             }
-            if (Boolean.getBoolean("carpet.phase4.test")) {
+            if (part == Part.GAMEPLAY && Boolean.getBoolean("carpet.phase4.test")) {
                 for (Fixture fixture : List.<Fixture>of(new PhaseFourEnvironmentTest(test)::run, new PhaseFourPlantTest(test)::run,
                     new PhaseFourEndermanTest(test)::run, new PhaseFourResourceTest(test)::run,
                     new PhaseFourRedstoneTest(test)::run, new PhaseFourTntControlTest(test)::run, new PhaseFourVoidTest(test)::run,
@@ -103,6 +114,7 @@ final class PhaseOneTest {
                 }
             }
             if (failures.getSuppressed().length != 0) throw failures;
+            if (part != Part.GAMEPLAY) return "";
             return "[PHASE1] PASS entity collision cap, piston, quasi, rail, TNT, sensor, tools, fluids, structure packets/filter, perf permission, placement, flight speed/drag, bot isolation, replenishment, replacement\n";
         } catch (Exception e) {
             throw new AssertionError(e);

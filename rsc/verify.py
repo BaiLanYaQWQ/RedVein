@@ -399,7 +399,10 @@ anticheat:
                         require(log.count(f'An SOE update suppression was triggered from {block} at '
                                           '[x:10,y:163,z:9] in minecraft:overworld by CarpetTester') == expected,
                                 f'Wrong suppression log count for {block}')
-                    print('PASS portal cut, six languages, silent and log-only modes', flush=True)
+                    require(log.count('An Suppression update suppression was triggered from OBSIDIAN at '
+                                      '[x:10,y:163,z:9] in minecraft:overworld by CarpetTester') == 1,
+                            'Wrong AMS custom suppressor log count')
+                    print('PASS AMS and TIS portal cuts, six languages, silent and log-only modes', flush=True)
             if self.case == 'suppression':
                 install_plugin(self.directory, probe('CompatSuppressionTest', 'SuppressionTest'))
                 with self.boot('wrappers', ['-Dcarpet.test.suppression=true']):
