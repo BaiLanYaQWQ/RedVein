@@ -1,5 +1,44 @@
 # RSC-Leaves Carpet 验证清单
 
+## GCA、更新抑制与 Servux（2026-12-30）
+
+核心 `3747f8b`，测试工具 `fec2a13`。本轮使用同批 Leavesclip 和 Bundler。独立检出重新应用全部补丁，三棵生成树的 Git tree 值一致。重新执行 JUnit 通过 10,739 项、跳过 24 项、失败和错误均为 0。两份核心的公开接口和方法指令相同。编译时间、分支、部分调试元数据和 `CubicSpline` 一处私有合成方法的返回类型不同，两份构建的曲线编解码与 771 个采样结果一致。
+
+在 `carpet-494` 的 11 组验收基础上重跑并增加以下 3 组，`--mode all` 合计 14 组。使用随机回环端口、白名单与独立存档。附加 `--servux-mods` 时，再用发布版客户端模组的编解码器验证服务端回包。未在正式服加载插件或修改真实存档，未启动带图形界面的客户端。
+
+[复测命令](../交接文档.md#复测整包) · [本轮摘要](../logs/carpet-gca-checks.log) · [494 项配置记录](../logs/carpet-gca-rules.tsv) · [两个包的校验值](../logs/carpet-gca-sha256.txt)
+
+### 假人背包
+
+- `--mode gca` 只开 Carpet，通过 `/player GcaProbe spawn` 创建。双客户端同时查看，保持界面开启依次切换六种语言并测试固定语言覆盖。解码物品模型、名称、颜色、悬浮说明、标记和选中状态。
+- 第 6 格的间隔攻击击杀低生命值铁傀儡。第 7 格单次与连续破坏方块，再停止并确认替换方块保留。第 9 格单次和连续使用改变音符盒音高。另测快捷栏、命令实时状态、末影箱页、潜行、离地跳跃和退出。
+- `full` 和 `hidden` 通过测试插件检查第 12、24 刻的攻击、容器转移、装备回调、整理、插件取消、失效窗口、移除和 54 格末影箱。`/bot` 和 `/player` 两套开关与存档继续分别检查。
+
+### 切门与告警
+
+仅在 `--mode suppression` 的空白副本中搭建。创造玩家拆除已点燃传送门侧框 `11 163 9`，核对 X=12 至 13、Y=162 至 164、Z=9 共六个传送门方块。两名玩家分别收包。
+
+| 装置 | 预期和实测结果 |
+| --- | --- |
+| 普通框架 | 拆框后六格全部消失 |
+| TIS `updateSuppressionSimulator StackOverflowError` | 青金石矿上放已充能动力铁轨，触发受控模拟。拆框后六格保留。移除装置并给邻居更新，六格消失 |
+| AMS `customBlockUpdateSuppressor minecraft:gold_block` | 关闭 TIS，在 `10 163 9` 放金块，用同一玩家动作拆框。六格保留，移除并更新后正常熄灭 |
+
+测试使用受控模拟和实际 AMS 规则，未让服务器真实递归耗尽线程栈。分别用动力铁轨和红石线触发，核对原因、方块、悬停标识、坐标、维度、触发者与六语。另测强制中文、`silence` 和仅防崩溃时不广播。第二次启动以插件注入包装异常，确认世界刻和网络包各发一次事件、看门狗状态清理、普通错误仍走原路径、后续刻继续工作。
+
+### Servux 与投影
+
+- `--mode servux` 在 Carpet 关闭时检查新生成的 `leaves.yml` 与样例一致。再启动验证五个显式关闭的开关均保留。换新平坦世界、显式开启种子共享，核对 v3 和 v2 客户端读到真实平原村庄的 106 个部件。
+- 实测 TPS 和刷怪上限订阅、取消、出生点、实体和方块实体、批量回包、分片上传。创造 OP 可以粘贴，生存 OP 和无权限的创造玩家均不能写入。撤销权限、主动取消、切生存或退出后不再写下一个区块。校验未知方块、错误长度和断开的请求不会覆盖已有容器。
+- `a1e60a8` 对 `rendered_only` 的复现中，X=15 单层选区意外覆盖了 X=16 装有 7 个金锭的木桶。`3747f8b` 对同一请求只安排一个区块，木桶方向和物品保持不变。另测负高度、范围两端、仅上方或下方、旋转跨区块、实体、空选区、缺少坐标和无效轴。
+- 第四次启动使用 `--servux-mods`。MaLiLib 0.30.4、Litematica 0.29.3、MiniHUD 0.41.4 的 Fabric 26.3 发布包在独立进程编码请求、解码响应。实际检查跨区块原木朝向和木桶的 7 个金锭。再用 MaLiLib 单层选区排除相邻木桶，确认朝向仍为东，内部 13 颗钻石不变。结构数据、种子隐藏、TPS、刷怪上限、中文任务名、进度与完成回包均能解码。
+
+### Litematica 客户端配置和实际投影数据
+
+本轮另用新世界和独立进程运行 Minecraft 26.3 客户端类、Fabric Loader 0.19.5、Fabric API 0.170.0+26.3 与上述三个模组。测试提供临时游戏目录、中文语言管理器和无图形的客户端对象。用 `Configs.loadFromFile` 与 `saveToFile` 读写[最小客户端配置](../client/config/litematica.json)。已核对 `entityDataSync.enabled=true`、`pasteUsingServux=true`、`pasteToMcFunctionFiles=false`。
+
+`EntityDataManager.receiveServuxMetadata` 收到本次核心的回包后返回 `true`，`hasServuxServer()` 从 `false` 变为 `true`。测试通过模组的 `LitematicaSchematic`、`SchematicPlacement.createTemporary` 和 `toData(true)` 生成带方块状态、物品及图层的投影，经回环客户端送入服务端。实测整幅和仅 X=15 两次粘贴，核对容器、进度和 14 份回复。未连接玩家客户端，未模拟鼠标或加载渲染器。此项为补充联调，`--servux-mods` 常规复测只需三个发布包。原始往返数据和本机测试代码在私有验收备份中。
+
 ## `carpet-494` 整包验收（2026-12-30）
 
 [发行核心 `60321df`](https://github.com/BaiLanYaQWQ/RSC-Leaves/commit/60321dfb639256a5097540d2d2c4f2c7a7deb1ea) 和[测试工具 `1b6ded7`](https://github.com/BaiLanYaQWQ/RSC-Leaves/commit/1b6ded74145c5361af72ec194f02a10ecc15de4c)。[复测步骤](../交接文档.md#复测整包) · [验收摘要](../logs/carpet-494-checks.log) · [校验值](../logs/carpet-494-sha256.txt) · [上游差异](RSC-Carpet.md#功能边界)

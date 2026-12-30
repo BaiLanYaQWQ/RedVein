@@ -1,0 +1,495 @@
+规则	配置文件	配置路径	初始值	测试值	还原值	配置与协议核对	默认隐藏	协议 Manager	测试文件（按规则名检索）
+allowListingFakePlayers	carpet/general.yml	carpet.allowListingFakePlayers	false	true	false	当次改值及还原	否	carpet	compat_rule_status.py
+allowSpawningOfflinePlayers	carpet/general.yml	carpet.allowSpawningOfflinePlayers	true	false	true	当次改值及还原	否	carpet	CompatFakeTest.java
+amsNetworkProtocol	carpet/general.yml	ams.amsNetworkProtocol	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, compat_ams.py, compat_rule_sessions.py, compat_rule_sweep.py, compat_scarpet_sessions.py
+amsTranslationMode	carpet/general.yml	ams.amsTranslationMode	client	server	client	当次改值及还原	否	carpet, carpetamsaddition	compat_counter_owner.py
+amsUpdateSuppressionCrashFix	carpet/general.yml	ams.amsUpdateSuppressionCrashFix	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterTisTest.java, CompatLogAdvancedTest.java, CompatLogSystemsTest.java, CompatRuleUpdatesTest.java, CompatSuppressionTest.java, compat_suppression_wire.py
+antiCheatDisabled	carpet/general.yml	carpet.antiCheatDisabled	false	true	false	当次改值及还原	否	carpet	CompatLogMovementTest.java
+antiSpamDisabled	carpet/general.yml	tis.antiSpamDisabled	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogAdvancedTest.java
+applyToolEffectsImmediately	carpet/general.yml	org.applyToolEffectsImmediately	false	true	false	当次改值及还原	是	carpet, carpetorgaddition	carpet_wire.py
+autoSyncPlayerStatus	carpet/general.yml	org.autoSyncPlayerStatus	false	true	false	当次改值及还原	是	carpet, carpetorgaddition	carpet_wire.py
+bambooCollisionBoxDisabled	carpet/general.yml	ams.bambooCollisionBoxDisabled	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterAmsTest.java
+bambooModelNoOffset	carpet/general.yml	ams.bambooModelNoOffset	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterAmsTest.java
+beaconRangeExpand	carpet/general.yml	org.beaconRangeExpand	0	8	0	当次改值及还原	否	carpet, carpetorgaddition	compat_rule_sweep.py, CompatRuleEntityTest.java
+beaconWorldHeight	carpet/general.yml	org.beaconWorldHeight	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatRuleEntityTest.java
+bellBlockChunkLoader	carpet/general.yml	ams.bellBlockChunkLoader	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatAmsManagementTest.java
+betterCraftableBoneBlock	carpet/general.yml	ams.betterCraftableBoneBlock	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatAmsManagementTest.java, CompatCounterRecipesTest.java
+betterCraftableDispenser	carpet/general.yml	ams.betterCraftableDispenser	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterRecipesTest.java
+betterCraftablePolishedBlackStoneButton	carpet/general.yml	ams.betterCraftablePolishedBlackStoneButton	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterRecipesTest.java
+betterTotemOfUndying	carpet/general.yml	org.betterTotemOfUndying	vanilla	inventory	vanilla	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgTest.java
+bindingCurseInvalidation	carpet/general.yml	org.bindingCurseInvalidation	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatRuleEntityTest.java
+blockChunkLoaderKeepWorldTickUpdate	carpet/general.yml	ams.blockChunkLoaderKeepWorldTickUpdate	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatAmsManagementTest.java
+blockChunkLoaderRangeController	carpet/general.yml	ams.blockChunkLoaderRangeController	3	2	3	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_sweep.py, CompatAmsManagementTest.java
+blockChunkLoaderTimeController	carpet/general.yml	ams.blockChunkLoaderTimeController	300	150	300	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_sweep.py, CompatAmsManagementTest.java
+blockDropsDirectlyEnterInventory	carpet/general.yml	org.blockDropsDirectlyEnterInventory	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgTest.java
+blockEventPacketRange	carpet/general.yml	tis.blockEventPacketRange	64.0	0.0	64.0	当次改值及还原	否	carpet, carpettisaddition	CompatRulePacketTest.java
+blockHardnessSyncProtocol	carpet/general.yml	ams.blockHardnessSyncProtocol	false	true	false	当次改值及还原	否	carpetamsaddition	compat_ams.py, compat_rule_sweep.py
+blockPlacementIgnoreEntity	carpet/general.yml	tis.blockPlacementIgnoreEntity	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterPlacementTest.java, CompatCounterSharedTest.java
+blowUpEverything	carpet/general.yml	ams.blowUpEverything	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatAmsManagementTest.java, CompatCounterAmsTest.java
+blueSkullController	carpet/general.yml	ams.blueSkullController	vanilla	surely	vanilla	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourMobRulesTest.java
+breedableParrots	carpet/general.yml	ams.breedableParrots	none	apple	none	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterMobTest.java
+breedingCooldownDisabled	carpet/general.yml	tis.breedingCooldownDisabled	false	true	false	当次改值及还原	否	carpet, carpettisaddition	PhaseFourMobTimingTest.java
+cakeBlockDropOnBreak	carpet/general.yml	ams.cakeBlockDropOnBreak	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	PhaseFourFoodTest.java
+canActivatesObserver	carpet/general.yml	org.canActivatesObserver	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatRuleGameplayTest.java
+canMineSpawner	carpet/general.yml	org.canMineSpawner	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatCounterBlocksTest.java
+carpetAlwaysSetDefault	carpet/general.yml	ams.carpetAlwaysSetDefault	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, compat_counter_owner.py
+carpetCommandPermissionLevel	carpet/general.yml	carpet.carpetCommandPermissionLevel	ops	4	ops	当次改值及还原	否	carpet	compat_counter_owner.py, compat_rule_sweep.py, CompatApiTest.java, CompatCounterSharedTest.java
+carpets	carpet/general.yml	carpet.carpets	false	true	false	当次改值及还原	否	carpet	CompatCounterTest.java
+cauldronBlockItemInteractFix	carpet/general.yml	tis.cauldronBlockItemInteractFix	false	true	false	当次改值及还原	否	carpet, carpettisaddition	batch2wire.py, CompatCounterTisTest.java
+CCEUpdateSuppression	carpet/general.yml	org.CCEUpdateSuppression	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatLogSystemsTest.java, CompatRuleUpdatesTest.java
+chainStone	carpet/general.yml	carpet.chainStone	false	true	false	当次改值及还原	否	carpet	batch2wire.py, PhaseTwoInteractionTest.java
+channelingIgnoreConditions	carpet/general.yml	org.channelingIgnoreConditions	false	ignore_weather	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgTest.java
+chatMessageLengthLimitUnlocked	carpet/general.yml	tis.chatMessageLengthLimitUnlocked	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogAdvancedTest.java
+chunkTickSpeed	carpet/general.yml	tis.chunkTickSpeed	1	0	1	当次改值及还原	否	carpet, carpettisaddition	CompatRuleTickTest.java
+chunkUpdatePacketThreshold	carpet/general.yml	tis.chunkUpdatePacketThreshold	64	4096	64	当次改值及还原	否	carpet, carpettisaddition	CompatLogSystemsTest.java
+cleanLogs	carpet/general.yml	carpet.cleanLogs	false	true	false	当次改值及还原	否	carpet	CompatRuleDiagnosticsTest.java
+clientSettingsLostOnRespawnFix	carpet/general.yml	tis.clientSettingsLostOnRespawnFix	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogAdvancedTest.java
+climbingBoat	carpet/general.yml	org.climbingBoat	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatRuleTravelTest.java
+commandAmspDebug	carpet/general.yml	ams.commandAmspDebug	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	compat_ams.py, compat_rule_sweep.py
+commandAnvilInteractionDisabled	carpet/general.yml	ams.commandAnvilInteractionDisabled	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	CompatAmsManagementTest.java
+commandAtSomeOnePlayer	carpet/general.yml	ams.commandAtSomeOnePlayer	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_commands.py
+commandBellChunkloader	carpet/general.yml	ams.commandBellChunkloader	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatAmsManagementTest.java
+commandCarpetExtensionModWikiHyperlink	carpet/general.yml	ams.commandCarpetExtensionModWikiHyperlink	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_commands.py
+commandCreeper	carpet/general.yml	org.commandCreeper	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatCounterMobTest.java
+commandCustomAntiFireItems	carpet/general.yml	ams.commandCustomAntiFireItems	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	CompatAmsManagementTest.java
+commandCustomBlockBlastResistance	carpet/general.yml	ams.commandCustomBlockBlastResistance	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	CompatAmsManagementTest.java
+commandCustomBlockHardness	carpet/general.yml	ams.commandCustomBlockHardness	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	compat_ams.py, compat_rule_sweep.py, CompatAmsManagementTest.java
+commandCustomCommandPermissionLevel	carpet/general.yml	ams.commandCustomCommandPermissionLevel	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	compat_fake_org_wire.py, CompatAmsManagementTest.java
+commandCustomMovableBlock	carpet/general.yml	ams.commandCustomMovableBlock	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	CompatAmsManagementTest.java
+commandDistance	carpet/general.yml	carpet.commandDistance	true	false	true	当次改值及还原	否	carpet	compat_rule_commands.py
+commandDraw	carpet/general.yml	carpet.commandDraw	ops	true	ops	当次改值及还原	否	carpet	compat_rule_commands.py
+commandFinder	carpet/general.yml	org.commandFinder	true	false	true	当次改值及还原	否	carpet, carpetorgaddition	compat_org_selectors.py, CompatFakeOrgTest.java
+commandGetClientPlayerFps	carpet/general.yml	ams.commandGetClientPlayerFps	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	compat_ams.py, compat_rule_sweep.py
+commandGetHeldItemID	carpet/general.yml	ams.commandGetHeldItemID	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_commands.py
+commandGetPlayerSkull	carpet/general.yml	ams.commandGetPlayerSkull	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_commands.py
+commandGetSaveSize	carpet/general.yml	ams.commandGetSaveSize	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_commands.py
+commandGetSystemInfo	carpet/general.yml	ams.commandGetSystemInfo	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_commands.py
+commandGoto	carpet/general.yml	ams.commandGoto	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_commands.py
+commandHere	carpet/general.yml	ams.commandHere	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_commands.py
+commandInfo	carpet/general.yml	carpet.commandInfo	true	false	true	当次改值及还原	否	carpet	compat_rule_commands.py
+commandItemShadowing	carpet/general.yml	org.commandItemShadowing	ops	true	ops	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgShadowTest.java, CompatFakeOrgTest.java
+commandKillMe	carpet/general.yml	org.commandKillMe	ops	true	ops	当次改值及还原	否	carpet, carpetorgaddition	compat_rule_commands.py
+commandLifeTime	carpet/general.yml	tis.commandLifeTime	true	false	true	当次改值及还原	否	carpet, carpettisaddition	CompatCounterSharedTest.java, CompatLogTest.java
+commandLocations	carpet/general.yml	org.commandLocations	ops	true	ops	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgTest.java
+commandLocationTag	carpet/general.yml	ams.commandLocationTag	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatAmsManagementTest.java
+commandLog	carpet/general.yml	carpet.commandLog	true	false	true	当次改值及还原	否	carpet	CompatLogTest.java
+commandMail	carpet/general.yml	org.commandMail	ops	true	ops	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeMailDraftTest.java, CompatFakeMailTest.java
+commandManipulate	carpet/general.yml	tis.commandManipulate	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogManipulateTest.java
+commandNavigate	carpet/general.yml	org.commandNavigate	true	false	true	当次改值及还原	否	carpet, carpetorgaddition	compat_org_selectors.py, CompatFakeOrgTest.java
+commandNoteblockChunkloader	carpet/general.yml	ams.commandNoteblockChunkloader	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatAmsManagementTest.java
+commandPacketInternetGroper	carpet/general.yml	ams.commandPacketInternetGroper	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_commands.py
+commandPerimeterInfo	carpet/general.yml	carpet.commandPerimeterInfo	true	false	true	当次改值及还原	否	carpet	CompatCounterSpawnTest.java
+commandPistonChunkloader	carpet/general.yml	ams.commandPistonChunkloader	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatAmsManagementTest.java
+commandPlayer	carpet/general.yml	carpet.commandPlayer	ops	true	ops	当次改值及还原	否	carpet	compat_fake_shadow.py, compat_log_possession.py, compat_org_selectors.py, CompatFakeManagerTest.java, CompatFakeMenuTest.java, CompatFakePersistenceTest.java, CompatFakeRealActionsTest.java, CompatFakeTest.java, PhaseTwoPlayerSpawnTest.java, CompatGcaTest.java
+commandPlayerAction	carpet/general.yml	org.commandPlayerAction	ops	true	ops	当次改值及还原	否	carpet, carpetorgaddition	compat_org_selectors.py, CompatFakeActionTest.java
+commandPlayerActionPerTick	carpet/general.yml	tis.commandPlayerActionPerTick	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatFakePersistenceTest.java, CompatFakeTest.java
+commandPlayerChunkLoadController	carpet/general.yml	ams.commandPlayerChunkLoadController	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	CompatAmsManagementTest.java
+commandPlayerLeader	carpet/general.yml	ams.commandPlayerLeader	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_commands.py
+commandPlayerManager	carpet/general.yml	org.commandPlayerManager	ops	true	ops	当次改值及还原	否	carpet, carpetorgaddition	compat_org_selectors.py, CompatFakeManagerTest.java
+commandPlayerNoNetherPortalTeleport	carpet/general.yml	ams.commandPlayerNoNetherPortalTeleport	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterPortalTest.java
+commandPossession	carpet/general.yml	tis.commandPossession	ops	true	ops	当次改值及还原	否	carpet, carpettisaddition	compat_log_possession.py, CompatLogAccessTest.java, CompatLogPossessionFixture.java
+commandProfile	carpet/general.yml	carpet.commandProfile	true	false	true	当次改值及还原	否	carpet	compat_rule_commands.py
+commandRaid	carpet/general.yml	tis.commandRaid	true	false	true	当次改值及还原	否	carpet, carpettisaddition	CompatLogTest.java
+commandRaycast	carpet/general.yml	tis.commandRaycast	ops	true	ops	当次改值及还原	否	carpet, carpettisaddition	CompatLogAccessTest.java, CompatLogTest.java
+commandRefresh	carpet/general.yml	tis.commandRefresh	true	false	true	当次改值及还原	否	carpet, carpettisaddition	CompatLogAccessTest.java
+commandRemoveEntity	carpet/general.yml	tis.commandRemoveEntity	ops	true	ops	当次改值及还原	否	carpet, carpettisaddition	CompatLogAccessTest.java
+commandRuleSearch	carpet/general.yml	org.commandRuleSearch	ops	true	ops	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgTest.java
+commandScript	carpet/general.yml	carpet.commandScript	true	false	true	当次改值及还原	否	carpet	PhaseThreeEntityTest.java, PhaseThreeEnvironmentTest.java, PhaseThreeInventoryTest.java, PhaseThreeScoreboardTest.java, PhaseThreeScriptTest.java
+commandScriptACE	carpet/general.yml	carpet.commandScriptACE	ops	4	ops	当次改值及还原	否	carpet	compat_counter_owner.py, compat_rule_sweep.py, CompatApiTest.java, CompatCounterSharedTest.java, PhaseThreeEntityTest.java, PhaseThreeEnvironmentTest.java, PhaseThreeInventoryTest.java, PhaseThreeScoreboardTest.java, PhaseThreeScriptTest.java
+commandSetPlayerPose	carpet/general.yml	ams.commandSetPlayerPose	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	compat_ams.py, compat_rule_sweep.py, CompatAmsManagementTest.java
+commandSleep	carpet/general.yml	tis.commandSleep	ops	true	ops	当次改值及还原	否	carpet, carpettisaddition	CompatLogAccessTest.java
+commandSpawn	carpet/general.yml	carpet.commandSpawn	ops	true	ops	当次改值及还原	否	carpet	CompatCounterSpawnTest.java
+commandSpectator	carpet/general.yml	org.commandSpectator	ops	true	ops	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgTest.java
+commandSpeedTest	carpet/general.yml	tis.commandSpeedTest	false	true	false	当次改值及还原	否	carpet, carpettisaddition	compat_log.py
+commandTick	carpet/general.yml	carpet.commandTick	ops	true	ops	当次改值及还原	否	carpet	CompatLogAccessTest.java
+commandTrackAI	carpet/general.yml	carpet.commandTrackAI	ops	true	ops	当次改值及还原	否	carpet	CompatCounterSpawnTest.java
+commandWhere	carpet/general.yml	ams.commandWhere	false	0	false	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_commands.py
+commandXpTransfer	carpet/general.yml	org.commandXpTransfer	ops	true	ops	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOfflineTest.java, CompatFakeOrgTest.java
+craftableCarvedPumpkin	carpet/general.yml	ams.craftableCarvedPumpkin	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterRecipesTest.java
+craftableElytra	carpet/general.yml	ams.craftableElytra	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterRecipesTest.java
+craftableEnchantedGoldenApples	carpet/general.yml	ams.craftableEnchantedGoldenApples	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterRecipesTest.java
+creativeFlyDrag	carpet/general.yml	carpet.creativeFlyDrag	0.09	0.2	0.09	当次改值及还原	否	carpet	compat_rule_sweep.py, PhaseOneTest.java
+creativeFlySpeed	carpet/general.yml	carpet.creativeFlySpeed	1.0	1.5	1.0	当次改值及还原	否	carpet	compat_rule_sweep.py, PhaseOneTest.java
+creativeHitRemoveEntity	carpet/general.yml	tis.creativeHitRemoveEntity	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogAdvancedTest.java
+creativeImmuneKill	carpet/general.yml	org.creativeImmuneKill	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	compat_rule_commands.py
+creativeInstantTame	carpet/general.yml	tis.creativeInstantTame	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleEntityTest.java
+creativeNetherWaterPlacement	carpet/general.yml	tis.creativeNetherWaterPlacement	false	true	false	当次改值及还原	否	carpet, carpettisaddition	batch2wire.py, PhaseFourDimensionTest.java
+creativeNoClip	leaves.yml	settings.modify.creative-no-clip	false	true	false	当次改值及还原	否	carpet	compat_counter_events.py, CompatCounterSharedTest.java
+creativeNoItemCooldown	carpet/general.yml	tis.creativeNoItemCooldown	false	true	false	当次改值及还原	否	carpet, carpettisaddition	PhaseFourCooldownTest.java
+creativeOneHitKill	carpet/general.yml	ams.creativeOneHitKill	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatFakeOrgTest.java
+creativeOpenContainerForcibly	carpet/general.yml	tis.creativeOpenContainerForcibly	false	true	false	当次改值及还原	否	carpet, carpettisaddition	batch2wire.py, PhaseFourContainerTest.java
+creativePlayersLoadChunks	carpet/general.yml	carpet.creativePlayersLoadChunks	true	false	true	当次改值及还原	否	carpet	CompatAmsManagementTest.java
+creativeShulkerBoxDropsDisabled	carpet/general.yml	ams.creativeShulkerBoxDropsDisabled	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourContainerTest.java
+cryingObsidianNetherPortal	carpet/general.yml	ams.cryingObsidianNetherPortal	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterPortalTest.java
+ctrlQCraftingFix	carpet/general.yml	carpet.ctrlQCraftingFix	false	true	false	当次改值及还原	否	carpet	batch2wire.py, CompatLogMovementTest.java
+customBlockUpdateSuppressor	carpet/general.yml	ams.customBlockUpdateSuppressor	none	minecraft:bone_block	none	当次改值及还原	否	carpet, carpetamsaddition	CompatLogAdvancedTest.java, CompatLogSystemsTest.java, compat_suppression_wire.py
+customizedNetherPortal	carpet/general.yml	ams.customizedNetherPortal	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterPortalTest.java
+customMOTD	carpet/general.yml	carpet.customMOTD	_	RSC	_	当次改值及还原	否	carpet	compat_rule_status.py, compat_rule_sweep.py
+customPiglinBarteringTime	carpet/general.yml	org.customPiglinBarteringTime	-1	100	-1	当次改值及还原	否	carpet, carpetorgaddition	batch2wire.py, compat_rule_sweep.py, PhaseFourMobTimingTest.java
+damageEnchantmentCompatible	carpet/general.yml	org.damageEnchantmentCompatible	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgTest.java
+debugNbtQueryNoPermission	carpet/general.yml	tis.debugNbtQueryNoPermission	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogAdvancedTest.java
+defaultLoggers	carpet/general.yml	carpet.defaultLoggers	none	tps	none	当次改值及还原	否	carpet	compat_log.py, compat_rule_sweep.py
+deobfuscateCrashReportStackTrace	carpet/general.yml	tis.deobfuscateCrashReportStackTrace	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleDiagnosticsTest.java
+desertShrubs	carpet/general.yml	carpet.desertShrubs	false	true	false	当次改值及还原	否	carpet	PhaseTwoTest.java
+destroyBlockPosWarningDisabled	carpet/general.yml	ams.destroyBlockPosWarningDisabled	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatRuleDiagnosticsTest.java
+disableBatCanSpawn	carpet/general.yml	org.disableBatCanSpawn	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	batch2wire.py, PhaseFourMobRulesTest.java
+disableBlazeFire	carpet/general.yml	carpet.disableBlazeFire	false	true	false	当次改值及还原	否	carpet	PhaseOneBatchTwoTest.java
+disableCreativeContainerDrops	carpet/general.yml	org.disableCreativeContainerDrops	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatRuleGameplayTest.java
+disableDamageImmunity	carpet/general.yml	carpet.disableDamageImmunity	false	true	false	当次改值及还原	否	carpet	PhaseTwoInteractionTest.java
+disableFurnaceDropExperience	carpet/general.yml	org.disableFurnaceDropExperience	false	true	false	当次改值及还原	是	carpet, carpetorgaddition	batch2wire.py, carpet_wire.py, PhaseFourExperienceTest.java
+disableGhastFire	carpet/general.yml	carpet.disableGhastFire	false	true	false	当次改值及还原	否	carpet	PhaseOneBatchTwoTest.java
+disableMobPeacefulDespawn	carpet/general.yml	org.disableMobPeacefulDespawn	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatRuleEntityTest.java
+disableOpenOrWaterDetection	carpet/general.yml	org.disableOpenOrWaterDetection	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	batch2wire.py, PhaseFourProjectileTest.java
+disableRespawnBlocksExplode	carpet/general.yml	org.disableRespawnBlocksExplode	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	batch2wire.py, PhaseFourDimensionTest.java
+disableWaterFreezes	carpet/general.yml	org.disableWaterFreezes	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	batch2wire.py, PhaseFourResourceTest.java
+disableWindChargeEffect	carpet/general.yml	org.disableWindChargeEffect	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	batch2wire.py, PhaseFourExplosionEffectsTest.java
+dispenserNoItemCost	carpet/general.yml	tis.dispenserNoItemCost	false	true	false	当次改值及还原	否	carpet, carpettisaddition	batch2wire.py, CompatCounterBarrelTest.java, CompatCounterPersistenceTest.java, PhaseFourContainerTest.java
+dispensersFireDragonBreath	carpet/general.yml	tis.dispensersFireDragonBreath	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterBarrelTest.java
+displayPlayerSummoner	carpet/general.yml	org.displayPlayerSummoner	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	compat_rule_sessions.py
+dropperNoItemCost	carpet/general.yml	tis.dropperNoItemCost	false	true	false	当次改值及还原	否	carpettisaddition	batch2wire.py, CompatCounterPersistenceTest.java, PhaseFourContainerTest.java
+dustTrapdoorReintroduced	carpet/general.yml	tis.dustTrapdoorReintroduced	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogSystemsTest.java, PhaseFourRedstoneTest.java
+easyCompost	carpet/general.yml	ams.easyCompost	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourBlockBehaviorTest.java
+easyGetPitcherPod	carpet/general.yml	ams.easyGetPitcherPod	0	2	0	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_sweep.py, CompatCounterAmsTest.java
+easyMaxLevelBeacon	carpet/general.yml	ams.easyMaxLevelBeacon	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterAmsTest.java
+easyMineDragonEgg	carpet/general.yml	ams.easyMineDragonEgg	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourBlockBehaviorTest.java
+easyRefreshTrades	carpet/general.yml	ams.easyRefreshTrades	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourTradeTest.java
+easyWitherSkeletonSkullDrop	carpet/general.yml	ams.easyWitherSkeletonSkullDrop	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterMobTest.java
+elytraFireworkKeepLeashConnection	carpet/general.yml	tis.elytraFireworkKeepLeashConnection	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleTravelTest.java
+enchantCommandNoRestriction	carpet/general.yml	tis.enchantCommandNoRestriction	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleEntityTest.java
+enderDragonNoDestroyBlock	carpet/general.yml	ams.enderDragonNoDestroyBlock	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatRuleDragonTest.java
+endermanPickUpDisabled	carpet/general.yml	ams.endermanPickUpDisabled	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	PhaseFourEndermanTest.java
+endermanTeleportRandomlyDisabled	carpet/general.yml	ams.endermanTeleportRandomlyDisabled	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	PhaseFourEndermanTest.java
+endPortalChunkLoadDisabled	carpet/general.yml	ams.endPortalChunkLoadDisabled	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatRuleTravelTest.java
+endPortalOpenedSoundDisabled	carpet/general.yml	tis.endPortalOpenedSoundDisabled	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRulePacketTest.java
+enhancedWorldEater	carpet/general.yml	ams.enhancedWorldEater	-1.0	1.0	-1.0	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_sweep.py, CompatAmsManagementTest.java, CompatCounterAmsTest.java
+entityBrainMemoryUnfreedFix	carpet/general.yml	tis.entityBrainMemoryUnfreedFix	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterMobTest.java
+entityChunkSectionIndexXOverflowFix	carpet/general.yml	tis.entityChunkSectionIndexXOverflowFix	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogSystemsTest.java
+entityIdCounterLoggerSamplingDuration	carpet/general.yml	tis.entityIdCounterLoggerSamplingDuration	100	20	100	当次改值及还原	否	carpet, carpettisaddition	CompatLogAccessTest.java
+entityInstantDeathRemoval	carpet/general.yml	tis.entityInstantDeathRemoval	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterMobTest.java
+entityMomentumLoss	carpet/general.yml	tis.entityMomentumLoss	true	false	true	当次改值及还原	否	carpet, carpettisaddition	CompatLogSystemsTest.java
+entityPathNavigationStuckDetectionUseRealTimeReintroduced	carpet/general.yml	tis.entityPathNavigationStuckDetectionUseRealTimeReintroduced	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleSpawningTest.java
+entityPlacementIgnoreCollision	carpet/general.yml	tis.entityPlacementIgnoreCollision	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterPlacementTest.java
+entityTrackerDistance	carpet/general.yml	tis.entityTrackerDistance	-1	16	-1	当次改值及还原	否	carpet, carpettisaddition	CompatLogSystemsTest.java
+entityTrackerInterval	carpet/general.yml	tis.entityTrackerInterval	-1	1	-1	当次改值及还原	否	carpet, carpettisaddition	CompatLogSystemsTest.java
+experienceOrbMerge	carpet/general.yml	org.experienceOrbMerge	false	true	false	当次改值及还原	是	carpet, carpetorgaddition	carpet_wire.py
+experimentalMinecartEnabled	carpet/general.yml	ams.experimentalMinecartEnabled	false	true	false	重启后生效并再次重启还原	否	carpet, carpetamsaddition	compat_ams.py, compat_rule_sweep.py, CompatApiTest.java, CompatCounterPlacementTest.java
+experimentalMinecartSpeed	carpet/general.yml	ams.experimentalMinecartSpeed	-1	1000	-1	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterPlacementTest.java
+explosionNoBlockDamage	carpet/general.yml	carpet.explosionNoBlockDamage	false	true	false	当次改值及还原	否	carpet	PhaseFourExplosionEffectsTest.java, PhaseOneBatchTwoTest.java, PhaseTwoExplosionTest.java, PhaseTwoTntTest.java, PhaseTwoWorldTest.java
+explosionNoEntityInfluence	carpet/general.yml	tis.explosionNoEntityInfluence	false	true	false	当次改值及还原	否	carpet, carpettisaddition	batch2wire.py, PhaseFourExplosionEffectsTest.java
+explosionPacketRange	carpet/general.yml	tis.explosionPacketRange	64.0	0.0	64.0	当次改值及还原	否	carpet, carpettisaddition	CompatRulePacketTest.java
+extinguishedCampfire	carpet/general.yml	ams.extinguishedCampfire	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourBlockBehaviorTest.java
+failSoftBlockStateParsing	carpet/general.yml	tis.failSoftBlockStateParsing	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterTisTest.java
+fakePeace	carpet/general.yml	ams.fakePeace	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatRuleSpawningTest.java
+fakePlayerActionKeepItem	carpet/general.yml	org.fakePlayerActionKeepItem	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeActionTest.java
+fakePlayerAutoFish	carpet/general.yml	carpet.fakePlayerAutoFish	false	true	false	当次改值及还原	否	carpet, lophine	batch2wire.py, CompatFakeTest.java, PhaseTwoTest.java
+fakePlayerAutoReplaceTool	carpet/general.yml	carpet.fakePlayerAutoReplaceTool	false	true	false	当次改值及还原	否	carpet, lophine	CompatFakeTest.java, PhaseOneTest.java, PhaseTwoTest.java
+fakePlayerAutoReplenishment	carpet/general.yml	carpet.fakePlayerAutoReplenishment	false	true	false	当次改值及还原	否	carpet, lophine	CompatFakeOrgTest.java, CompatFakeTest.java, PhaseOneTest.java, PhaseTwoTest.java
+fakePlayerAutoReplenishmentFormShulkerBox	carpet/general.yml	carpet.fakePlayerAutoReplenishmentFormShulkerBox	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, CompatFakeTest.java, PhaseTwoTest.java
+fakePlayerAutoRestock	carpet/general.yml	org.fakePlayerAutoRestock	false	true	false	当次改值及还原	是	carpet, carpetorgaddition	carpet_wire.py, CompatFakeTest.java
+fakePlayerDefaultSurvivalMode	carpet/general.yml	ams.fakePlayerDefaultSurvivalMode	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	PhaseTwoPlayerSpawnTest.java
+fakePlayerHeal	carpet/general.yml	org.fakePlayerHeal	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	compat_counter_events.py, CompatApiTest.java, CompatCounterPersistenceTest.java, CompatFakeOrgTest.java, CompatFakeTest.java
+fakePlayerInteractLikeClient	carpet/general.yml	ams.fakePlayerInteractLikeClient	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatFakeTest.java
+fakePlayerKeepInventory	carpet/general.yml	org.fakePlayerKeepInventory	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakePersistenceTest.java
+fakePlayerKeepInventoryCondition	carpet/general.yml	org.fakePlayerKeepInventoryCondition	unconditional	killed_by_player_or_the_void	unconditional	当次改值及还原	否	carpet, carpetorgaddition	CompatFakePersistenceTest.java
+fakePlayerMaxItemOperationCount	carpet/general.yml	org.fakePlayerMaxItemOperationCount	3	1	3	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeActionTest.java
+fakePlayerNamePrefix	carpet/general.yml	tis.fakePlayerNamePrefix	#none	bot_	#none	当次改值及还原	否	carpet, carpettisaddition	CompatFakeTest.java, PhaseThreeScriptTest.java, PhaseTwoPlayerSpawnTest.java
+fakePlayerNameSuffix	carpet/general.yml	tis.fakePlayerNameSuffix	#none	_fake	#none	当次改值及还原	否	carpet, carpettisaddition	CompatFakeTest.java, PhaseThreeScriptTest.java, PhaseTwoPlayerSpawnTest.java
+fakePlayerNoScoreboardCounter	carpet/general.yml	ams.fakePlayerNoScoreboardCounter	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatFakePersistenceTest.java, CompatFakeTest.java
+fakePlayerPickUpController	carpet/general.yml	ams.fakePlayerPickUpController	false	MainHandOnly	false	当次改值及还原	否	carpet, carpetamsaddition	CompatFakeTest.java
+fakePlayerReloadAction	carpet/general.yml	carpet.fakePlayerReloadAction	false	true	false	当次改值及还原	否	carpet, lophine	CompatFakePersistenceTest.java
+fakePlayerRemoteSpawning	carpet/general.yml	tis.fakePlayerRemoteSpawning	true	ops	true	当次改值及还原	否	carpet, carpettisaddition	compat_rule_sweep.py, CompatFakeTest.java
+fakePlayerResident	carpet/general.yml	carpet.fakePlayerResident	false	true	false	当次改值及还原	否	carpet, lophine	CompatFakeManagerTest.java, CompatFakePersistenceTest.java, CompatFakeStorageTest.java, CompatLegacyBotTest.java, PhaseOneTest.java
+fakePlayerShulkerBoxItemHandling	carpet/general.yml	org.fakePlayerShulkerBoxItemHandling	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeActionTest.java, CompatFakeTest.java
+fakePlayerSpawnMemoryLeakFix	carpet/general.yml	org.fakePlayerSpawnMemoryLeakFix	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	compat_fake_relogin.py, compat_org_selectors.py, CompatFakeManagerTest.java
+fakePlayerSpawnNoKnockback	carpet/general.yml	org.fakePlayerSpawnNoKnockback	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeTest.java
+fakePlayerTicksLikeRealPlayer	carpet/general.yml	tis.fakePlayerTicksLikeRealPlayer	false	true	false	当次改值及还原	否	carpet, carpettisaddition	compat_rule_commands.py, CompatFakeOrgTest.java, CompatFakeTest.java
+fakePlayerUseOfflinePlayerUUID	carpet/general.yml	ams.fakePlayerUseOfflinePlayerUUID	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatFakePersistenceTest.java, CompatFakeStorageTest.java, CompatFakeTest.java
+fancyFakePlayerName	carpet/general.yml	ams.fancyFakePlayerName	false	bot	false	当次改值及还原	否	carpet, carpetamsaddition	compat_fake_relogin.py, CompatFakeManagerTest.java, CompatFakeTest.java
+farmlandPreventStepping	carpet/general.yml	org.farmlandPreventStepping	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatRuleGameplayTest.java
+farmlandTrampledDisabled	carpet/general.yml	tis.farmlandTrampledDisabled	false	true	false	当次改值及还原	否	carpet, carpettisaddition	PhaseFourEnvironmentTest.java
+fasterMovement	carpet/general.yml	ams.fasterMovement	VANILLA	Ⅰ	VANILLA	当次改值及还原	否	carpet, carpetamsaddition	CompatLogMovementTest.java
+fasterMovementController	carpet/general.yml	ams.fasterMovementController	all	overworld	all	当次改值及还原	否	carpet, carpetamsaddition	CompatLogMovementTest.java
+fastRedstoneDust	carpet/general.yml	carpet.fastRedstoneDust	false	true	false	当次改值及还原	否	carpet	CompatLogMovementTest.java, CompatRuleUpdatesTest.java
+fertilizableSmallFlower	carpet/general.yml	ams.fertilizableSmallFlower	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterAmsTest.java
+fillCommandModeEnhance	carpet/general.yml	tis.fillCommandModeEnhance	true	false	true	当次改值及还原	否	carpet, carpettisaddition	compat_rule_commands.py
+fillUpdates	carpet/general.yml	carpet.fillUpdates	true	false	true	当次改值及还原	否	carpet	batch2wire.py, PhaseTwoUpdateTest.java
+fireworkRocketUseCooldown	carpet/general.yml	org.fireworkRocketUseCooldown	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	batch2wire.py, PhaseFourCooldownTest.java
+flattenTriangularDistribution	carpet/general.yml	tis.flattenTriangularDistribution	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterTisTest.java
+flippinCactus	carpet/general.yml	carpet.flippinCactus	false	true	false	当次改值及还原	否	carpet	batch2wire.py, CompatCounterAmsTest.java, PhaseTwoRotationTest.java
+flippinCactusExtras	carpet/general.yml	ams.flippinCactusExtras	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterAmsTest.java
+flippinCactusSoundEffect	carpet/general.yml	ams.flippinCactusSoundEffect	0	1	0	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterAmsTest.java
+fluidDestructionDisabled	carpet/general.yml	tis.fluidDestructionDisabled	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterAmsTest.java, CompatCounterTisTest.java
+foliageGenerateDisabled	carpet/general.yml	ams.foliageGenerateDisabled	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterAmsTest.java
+forceloadLimit	carpet/general.yml	carpet.forceloadLimit	256	257	256	当次改值及还原	否	carpet	compat_rule_commands.py, compat_rule_sweep.py
+forceOpenContainer	carpet/general.yml	org.forceOpenContainer	false	shulker_box	false	当次改值及还原	否	carpet, carpetorgaddition	batch2wire.py, PhaseFourContainerTest.java
+forceRestock	carpet/general.yml	org.forceRestock	false	true	false	当次改值及还原	是	carpet, carpetorgaddition	carpet_wire.py, CompatFakeOrgTest.java
+fullMoonEveryDay	carpet/general.yml	ams.fullMoonEveryDay	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterAmsTest.java
+furnaceSmeltingTimeController	carpet/general.yml	ams.furnaceSmeltingTimeController	-1	100	-1	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_sweep.py, CompatCounterAmsTest.java
+gazeDisguiseEquipmentExtended	carpet/general.yml	tis.gazeDisguiseEquipmentExtended	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterMobTest.java
+hardcodeTNTangle	carpet/general.yml	carpet.hardcodeTNTangle	-1.0	0.5	-1.0	当次改值及还原	否	carpet	batch2wire.py, compat_rule_sweep.py, PhaseOneBatchTwoTest.java, PhaseTwoTntTest.java
+headHunter	carpet/general.yml	ams.headHunter	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterAmsTest.java, CompatFakePersistenceTest.java, CompatRuleDropsTest.java
+healthNotFullCanEat	carpet/general.yml	org.healthNotFullCanEat	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	PhaseFourFoodTest.java
+hopperCounters	leaves.yml	settings.modify.hopper-counter.enable	false	true	false	当次改值及还原	否	carpet	batch2wire.py, compat_counter_events.py, CompatCounterObserverTest.java
+hopperCountersUnlimitedSpeed	leaves.yml	settings.modify.hopper-counter.unlimited-speed	false	true	false	当次改值及还原	否	carpet, carpettisaddition	compat_counter_events.py, CompatCounterObserverTest.java, CompatCounterPersistenceTest.java
+hopperNoItemCost	carpet/general.yml	tis.hopperNoItemCost	false	true	false	当次改值及还原	否	carpet, carpetorgaddition, carpettisaddition	CompatCounterBarrelTest.java, CompatCounterObserverTest.java, CompatCounterTest.java
+hopperSuctionDisabled	carpet/general.yml	ams.hopperSuctionDisabled	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, CompatCounterBarrelTest.java, CompatCounterObserverTest.java, CompatCounterTest.java, PhaseFourContainerTest.java
+hopperXpCounters	carpet/general.yml	tis.hopperXpCounters	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterObserverTest.java, CompatCounterTest.java
+HUDLoggerUpdateInterval	carpet/general.yml	tis.HUDLoggerUpdateInterval	20	1	20	当次改值及还原	否	carpet, carpettisaddition	CompatLogAccessTest.java
+huskSpawningInTemples	carpet/general.yml	carpet.huskSpawningInTemples	false	true	false	当次改值及还原	否	carpet	PhaseTwoSpawnTest.java
+immuneShulkerBullet	carpet/general.yml	ams.immuneShulkerBullet	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourProjectileTest.java
+incompatibleNetworkProtocolWarningDisabled	carpet/general.yml	ams.incompatibleNetworkProtocolWarningDisabled	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_sessions.py
+infiniteDurability	carpet/general.yml	ams.infiniteDurability	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatFakeOrgTest.java
+infiniteTrades	carpet/general.yml	ams.infiniteTrades	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourTradeTest.java
+instantBlockUpdaterReintroduced	carpet/general.yml	tis.instantBlockUpdaterReintroduced	false	true	false	当次改值及还原	否	carpet, carpettisaddition	compat_counter_owner.py
+instantCommandBlock	carpet/general.yml	tis.instantCommandBlock	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterTisTest.java
+interactionUpdates	carpet/general.yml	carpet.interactionUpdates	true	false	true	当次改值及还原	否	carpet	batch2wire.py, PhaseTwoUpdateTest.java
+invulnerable	carpet/general.yml	ams.invulnerable	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatFakeOrgTest.java, PhaseTwoInteractionTest.java, PhaseTwoPlayerSpawnTest.java
+ironGolemNoDropFlower	carpet/general.yml	ams.ironGolemNoDropFlower	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterMobTest.java
+itemAntiExplosion	carpet/general.yml	ams.itemAntiExplosion	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourExplosionEffectsTest.java
+itemEntityCreateNetherPortalDisabled	carpet/general.yml	ams.itemEntityCreateNetherPortalDisabled	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatRuleGameplayTest.java
+itemEntitySkipMovementDisabled	carpet/general.yml	tis.itemEntitySkipMovementDisabled	false	true	false	当次改值及还原	否	carpet, carpettisaddition	batch2wire.py, PhaseFourExplosionEffectsTest.java
+itemPickupRangeExpand	carpet/general.yml	org.itemPickupRangeExpand	0	3	0	当次改值及还原	是	carpet, carpetorgaddition	carpet_wire.py, compat_org_selectors.py, CompatFakeOrgTest.java
+itemPickupRangeExpandPlayerControl	carpet/general.yml	org.itemPickupRangeExpandPlayerControl	false	true	false	当次改值及还原	是	carpet, carpetorgaddition	carpet_wire.py, CompatFakeOrgTest.java
+jebSheepDropRandomColorWool	carpet/general.yml	ams.jebSheepDropRandomColorWool	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatRuleDropsTest.java
+keepMobInLazyChunks	carpet/general.yml	tis.keepMobInLazyChunks	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleSpawningTest.java
+keepWorldTickUpdate	carpet/general.yml	ams.keepWorldTickUpdate	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatRuleClockTest.java
+kirinArm	carpet/general.yml	ams.kirinArm	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatFakeOrgTest.java
+knockbackStick	carpet/general.yml	org.knockbackStick	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatRuleEntityTest.java
+lagFreeSpawning	carpet/general.yml	carpet.lagFreeSpawning	false	true	false	当次改值及还原	否	carpet	batch2wire.py, PhaseTwoLagSpawnTest.java, PhaseTwoSpawnTest.java
+language	carpet/general.yml	carpet.language	en_us	fr_fr	en_us	当次改值及还原	否	carpet	batch2wire.py, carpet_wire.py, compat_ams.py, compat_counter_events.py, compat_counter_owner.py, compat_fake_org_wire.py, compat_rule_sweep.py, CompatLogTest.java, CompatGcaTest.java, compat_gca_wire.py, compat_suppression_wire.py
+largeBarrel	carpet/general.yml	tis.largeBarrel	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterBarrelTest.java, CompatCounterObserverTest.java
+largeBundle	carpet/general.yml	ams.largeBundle	false	9x3	false	当次改值及还原	否	carpet, carpetamsaddition	CompatFakeOrgTest.java
+largeEnderChest	carpet/general.yml	ams.largeEnderChest	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	compat_counter_owner.py, CompatCounterBarrelTest.java, CompatFakePersistenceTest.java, CompatFakeStorageTest.java, CompatGcaTest.java
+largeShulkerBox	carpet/general.yml	ams.largeShulkerBox	false	true	false	重启后生效并再次重启还原	否	carpet, carpetamsaddition	batch2wire.py, compat_rule_sweep.py, CompatFakeOrgTest.java
+leaderZombieSpawnWithMaxHealthDisabled	carpet/general.yml	tis.leaderZombieSpawnWithMaxHealthDisabled	false	true	false	当次改值及还原	否	carpet, carpettisaddition	batch2wire.py, PhaseFourMobRulesTest.java
+lifeTimeTrackerConsidersMobcap	carpet/general.yml	tis.lifeTimeTrackerConsidersMobcap	true	false	true	当次改值及还原	否	carpet, carpettisaddition	CompatCounterSharedTest.java
+lightningKillsDropsFix	carpet/general.yml	carpet.lightningKillsDropsFix	false	true	false	当次改值及还原	否	carpet	PhaseTwoTest.java
+lightQueueLoggerSamplingDuration	carpet/general.yml	tis.lightQueueLoggerSamplingDuration	60	1	60	当次改值及还原	否	carpet, carpettisaddition	CompatLogAccessTest.java
+lightUpdates	carpet/general.yml	tis.lightUpdates	on	suppressed	on	当次改值及还原	否	carpet, carpettisaddition	CompatLogAdvancedTest.java
+limitPhantomSpawn	carpet/general.yml	org.limitPhantomSpawn	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatRuleSpawningTest.java
+liquidDamageDisabled	carpet/general.yml	carpet.liquidDamageDisabled	false	true	false	当次改值及还原	否	carpet	CompatCounterAmsTest.java, PhaseOneTest.java
+loggerMovement	carpet/general.yml	tis.loggerMovement	ops	true	ops	当次改值及还原	否	carpet, carpettisaddition	CompatLogAccessTest.java
+manipulateBlockLimit	carpet/general.yml	tis.manipulateBlockLimit	1000000	1000	1000000	当次改值及还原	否	carpet, carpettisaddition	CompatLogManipulateTest.java
+maxBlockPlaceDistance	carpet/general.yml	org.maxBlockPlaceDistance	-1.0	5.0	-1.0	当次改值及还原	否	carpet, carpetorgaddition	compat_rule_sweep.py, CompatFakeOrgTest.java
+maxBlockPlaceDistanceReferToEntity	carpet/general.yml	org.maxBlockPlaceDistanceReferToEntity	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgTest.java
+maxChainUpdateDepth	carpet/general.yml	ams.maxChainUpdateDepth	-1	100000	-1	当次改值及还原	否	carpet, carpetamsaddition	CompatLogSystemsTest.java, CompatRuleUpdatesTest.java
+maxEntityCollisions	carpet/general.yml	carpet.maxEntityCollisions	0	1	0	当次改值及还原	否	carpet	PhaseOneTest.java
+maxLinesPerPage	carpet/general.yml	org.maxLinesPerPage	10	15	10	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgTest.java
+maxPlayerBlockInteractionRange	carpet/general.yml	ams.maxPlayerBlockInteractionRange	-1.0	5.0	-1.0	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_sweep.py, CompatFakeOrgTest.java
+maxPlayerBlockInteractionRangeScope	carpet/general.yml	ams.maxPlayerBlockInteractionRangeScope	server	global	server	当次改值及还原	否	carpet, carpetamsaddition	CompatFakeOrgTest.java
+maxPlayerEntityInteractionRange	carpet/general.yml	ams.maxPlayerEntityInteractionRange	-1.0	5.0	-1.0	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_sweep.py, CompatFakeOrgTest.java
+maxPlayerEntityInteractionRangeScope	carpet/general.yml	ams.maxPlayerEntityInteractionRangeScope	server	global	server	当次改值及还原	否	carpet, carpetamsaddition	CompatFakeOrgTest.java
+meekEnderman	carpet/general.yml	ams.meekEnderman	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourEndermanTest.java
+mergeTNT	carpet/general.yml	carpet.mergeTNT	false	true	false	当次改值及还原	否	carpet	batch2wire.py, PhaseTwoTntTest.java
+microTiming	carpet/general.yml	tis.microTiming	false	true	false	当次改值及还原	否	carpet, carpettisaddition	compat_counter_owner.py, compat_log.py, CompatCounterObserverTest.java, CompatLogTest.java, CompatRuleTisEffectsTest.java
+microTimingDyeMarker	carpet/general.yml	tis.microTimingDyeMarker	true	false	true	当次改值及还原	否	carpet, carpettisaddition	CompatCounterObserverTest.java
+microTimingTarget	carpet/general.yml	tis.microTimingTarget	marker_only	labelled	marker_only	当次改值及还原	否	carpet, carpettisaddition	compat_counter_owner.py, CompatCounterObserverTest.java, CompatLogTest.java, CompatRuleTisEffectsTest.java
+microTimingTickDivision	carpet/general.yml	tis.microTimingTickDivision	world_timer	player_action	world_timer	当次改值及还原	否	carpet, carpettisaddition	CompatRuleTisEffectsTest.java
+minecartFullDropBackport	carpet/general.yml	tis.minecartFullDropBackport	false	true	false	当次改值及还原	否	carpet, carpettisaddition	batch2wire.py, CompatCounterPlacementTest.java
+minecartPlaceableOnGround	carpet/general.yml	tis.minecartPlaceableOnGround	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterPlacementTest.java
+minecartTakePassengerMinVelocity	carpet/general.yml	tis.minecartTakePassengerMinVelocity	0.1	0.0	0.1	当次改值及还原	否	carpet, carpettisaddition	CompatCounterPlacementTest.java
+missingTools	carpet/general.yml	carpet.missingTools	false	true	false	当次改值及还原	否	carpet	PhaseOneTest.java
+mitePearl	carpet/general.yml	ams.mitePearl	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourProjectileTest.java
+mobcapsDisplayIgnoreMisc	carpet/general.yml	tis.mobcapsDisplayIgnoreMisc	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterSpawnTest.java
+moreBlueSkulls	carpet/general.yml	carpet.moreBlueSkulls	false	true	false	当次改值及还原	否	carpet	batch2wire.py, PhaseFourMobRulesTest.java, PhaseOneBatchTwoTest.java
+movableAmethyst	leaves.yml	settings.modify.movable-budding-amethyst	false	true	false	当次改值及还原	否	carpet	batch2wire.py, compat_counter_events.py
+movableBlockEntities	carpet/general.yml	carpet.movableBlockEntities	false	true	false	当次改值及还原	否	carpet	batch2wire.py, CompatCounterTisTest.java, PhaseTwoChestTest.java, PhaseTwoPistonReloadTest.java, PhaseTwoPistonTest.java
+moveableReinforcedDeepslate	carpet/general.yml	tis.moveableReinforcedDeepslate	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterTisTest.java
+naturalSpawningUse13Heightmap	carpet/general.yml	tis.naturalSpawningUse13Heightmap	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterPersistenceTest.java, CompatCounterSpawnTest.java
+naturalSpawningUse13HeightmapExtra	carpet/general.yml	tis.naturalSpawningUse13HeightmapExtra	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterSpawnTest.java
+netherPortalMaxSize	carpet/general.yml	tis.netherPortalMaxSize	21	64	21	当次改值及还原	否	carpet, carpettisaddition	CompatCounterPortalTest.java
+netherWaterPlacement	carpet/general.yml	ams.netherWaterPlacement	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourDimensionTest.java
+noCakeEating	carpet/general.yml	ams.noCakeEating	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourFoodTest.java
+noCreeperBlockBreaking	carpet/general.yml	carpet.noCreeperBlockBreaking	false	true	false	当次改值及还原	否	carpet	PhaseOneBatchTwoTest.java
+noEnchantedGoldenAppleEating	carpet/general.yml	ams.noEnchantedGoldenAppleEating	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	PhaseFourFoodTest.java
+noFamilyPlanning	carpet/general.yml	ams.noFamilyPlanning	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatRuleGameplayTest.java
+noGhastBlockBreaking	carpet/general.yml	carpet.noGhastBlockBreaking	false	true	false	当次改值及还原	否	carpet	PhaseOneBatchTwoTest.java
+notDamageEnderPearl	carpet/general.yml	org.notDamageEnderPearl	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	batch2wire.py, PhaseFourProjectileTest.java
+noteBlockChunkLoader	carpet/general.yml	ams.noteBlockChunkLoader	false	bone_block	false	当次改值及还原	否	carpet, carpetamsaddition	CompatAmsManagementTest.java
+noToolBreak	carpet/general.yml	org.noToolBreak	false	true	false	当次改值及还原	是	carpet, carpetorgaddition	batch2wire.py, carpet_wire.py, CompatFakeOrgTest.java
+oakBalloonPercent	carpet/general.yml	tis.oakBalloonPercent	-1	0	-1	当次改值及还原	否	carpet, carpettisaddition	CompatCounterTisTest.java
+observerNoDetection	carpet/general.yml	tis.observerNoDetection	false	true	false	当次改值及还原	否	carpet, carpettisaddition	batch2wire.py, PhaseFourRedstoneTest.java
+onlyOpCanSpawnRealPlayerInWhitelist	carpet/general.yml	ams.onlyOpCanSpawnRealPlayerInWhitelist	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatFakeTest.java
+onlyPlayerCanCreateNetherPortal	carpet/general.yml	ams.onlyPlayerCanCreateNetherPortal	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatRuleGameplayTest.java
+openFakePlayerInventory	carpet/general.yml	carpet.openFakePlayerInventory	false	true	false	当次改值及还原	否	carpet, lophine	CompatFakeActionTest.java, CompatFakeMenuTest.java, PhaseOneTest.java, PhaseTwoPlayerSpawnTest.java, PhaseTwoTest.java, CompatGcaTest.java, compat_gca_wire.py
+openGameRulePermission	carpet/general.yml	org.openGameRulePermission	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgTest.java
+openPlayerInventory	carpet/general.yml	org.openPlayerInventory	false	fake_player	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeActionTest.java, CompatFakeMenuTest.java, CompatGcaTest.java, compat_gca_wire.py
+openSeedPermission	carpet/general.yml	org.openSeedPermission	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgTest.java
+openTpPermission	carpet/general.yml	org.openTpPermission	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	compat_rule_commands.py
+openVillagerInventory	carpet/general.yml	org.openVillagerInventory	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeMenuTest.java
+opPlayerNoCheat	carpet/general.yml	tis.opPlayerNoCheat	false	true	false	当次改值及还原	否	carpet, carpettisaddition	compat_log.py, CompatAmsManagementTest.java, CompatLogMovementTest.java
+optimizedDragonRespawn	carpet/general.yml	ams.optimizedDragonRespawn	false	true	false	当次改值及还原	否	carpet, carpetamsaddition, carpettisaddition	CompatRuleDragonTest.java
+optimizedFastEntityMovement	carpet/general.yml	tis.optimizedFastEntityMovement	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogSystemsTest.java
+optimizedHardHitBoxEntityCollision	carpet/general.yml	tis.optimizedHardHitBoxEntityCollision	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogSystemsTest.java
+optimizedTNT	carpet/general.yml	carpet.optimizedTNT	false	true	false	当次改值及还原	否	carpet	batch2wire.py, compat_rule_sweep.py, CompatRuleTisEffectsTest.java, PhaseTwoExplosionTest.java
+optimizedTNTHighPriority	carpet/general.yml	tis.optimizedTNTHighPriority	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleTisEffectsTest.java
+overspawningReintroduced	carpet/general.yml	tis.overspawningReintroduced	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleSpawningTest.java
+peacefulCreeper	carpet/general.yml	org.peacefulCreeper	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	batch2wire.py, PhaseFourMobRulesTest.java
+perfectInvisibility	carpet/general.yml	ams.perfectInvisibility	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterMobTest.java
+perfPermissionLevel	carpet/general.yml	carpet.perfPermissionLevel	4	2	4	当次改值及还原	否	carpet	PhaseOneTest.java
+persistentLoggerSubscription	carpet/general.yml	tis.persistentLoggerSubscription	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogAccessTest.java
+persistentParrots	carpet/general.yml	carpet.persistentParrots	false	true	false	当次改值及还原	否	carpet	PhaseTwoInteractionTest.java
+phantomSpawnAlert	carpet/general.yml	ams.phantomSpawnAlert	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatRuleSpawningTest.java
+pickaxeMinedBedrock	carpet/general.yml	carpet.pickaxeMinedBedrock	false	true	false	当次改值及还原	否	carpet	PhaseOneBatchTwoTest.java
+piglinsSpawningInBastions	carpet/general.yml	carpet.piglinsSpawningInBastions	false	true	false	当次改值及还原	否	carpet	PhaseTwoSpawnTest.java
+pingPlayerListLimit	carpet/general.yml	carpet.pingPlayerListLimit	12	0	12	当次改值及还原	否	carpet	compat_rule_status.py
+pistonBlockChunkLoader	carpet/general.yml	ams.pistonBlockChunkLoader	false	bone_block	false	当次改值及还原	否	carpet, carpetamsaddition	CompatAmsManagementTest.java
+placementRotationFix	carpet/general.yml	carpet.placementRotationFix	false	true	false	当次改值及还原	否	carpet	PhaseOneTest.java, PhaseTwoRotationTest.java
+playerCommandCloseScreen	carpet/general.yml	org.playerCommandCloseScreen	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeMenuTest.java
+playerCommandOpenPlayerInventory	carpet/general.yml	org.playerCommandOpenPlayerInventory	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeMenuTest.java, CompatFakeOfflineTest.java, CompatFakeOrgCustodyTest.java, CompatFakeOrgDropTest.java, CompatFakeOrgShadowTest.java, CompatGcaTest.java, compat_gca_wire.py
+playerCommandOpenPlayerInventoryGcaStyle	carpet/general.yml	org.playerCommandOpenPlayerInventoryGcaStyle	true	false	true	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeMenuTest.java, CompatGcaTest.java, compat_gca_wire.py
+playerCommandOpenPlayerInventoryOption	carpet/general.yml	org.playerCommandOpenPlayerInventoryOption	fake_player	online_player	fake_player	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeMenuTest.java, CompatFakeOfflineTest.java, CompatFakeOrgCustodyTest.java, CompatFakeOrgDropTest.java, CompatFakeOrgShadowTest.java
+playerCommandSummonMannequin	carpet/general.yml	org.playerCommandSummonMannequin	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	compat_rule_commands.py
+playerCommandTeleportFakePlayer	carpet/general.yml	org.playerCommandTeleportFakePlayer	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeMenuTest.java
+playerDropHead	carpet/general.yml	org.playerDropHead	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakePersistenceTest.java, CompatRuleDropsTest.java
+playerDropsNotDespawning	carpet/general.yml	org.playerDropsNotDespawning	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakePersistenceTest.java
+playerManagerForceComment	carpet/general.yml	org.playerManagerForceComment	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeManagerTest.java
+pointedDripstoneCollisionBoxDisabled	carpet/general.yml	ams.pointedDripstoneCollisionBoxDisabled	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterAmsTest.java
+poiUpdates	carpet/general.yml	tis.poiUpdates	true	false	true	当次改值及还原	否	carpet, carpettisaddition	CompatLogAdvancedTest.java
+powerfulExpMending	carpet/general.yml	ams.powerfulExpMending	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourExperienceTest.java
+preciseEntityPlacement	carpet/general.yml	tis.preciseEntityPlacement	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterPlacementTest.java
+preventAdministratorCheat	carpet/general.yml	ams.preventAdministratorCheat	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatAmsManagementTest.java, CompatLogMovementTest.java
+preventEndSpikeRespawn	carpet/general.yml	ams.preventEndSpikeRespawn	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatRuleDragonTest.java
+preventServerPause	carpet/general.yml	ams.preventServerPause	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatRuleClockTest.java
+protectionEnchantmentCompatible	carpet/general.yml	org.protectionEnchantmentCompatible	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgTest.java
+pushLimit	carpet/general.yml	carpet.pushLimit	12	10	12	当次改值及还原	否	carpet	batch2wire.py, PhaseOneTest.java, PhaseTwoChestTest.java, PhaseTwoInteractionTest.java, PhaseTwoPistonTest.java
+quasiConnectivity	carpet/general.yml	carpet.quasiConnectivity	1	2	1	当次改值及还原	否	carpet	compat_rule_sweep.py, PhaseOneTest.java
+quickSettingFakePlayerCraft	carpet/general.yml	org.quickSettingFakePlayerCraft	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeActionTest.java
+quickShulker	carpet/general.yml	org.quickShulker	false	true	false	当次改值及还原	是	carpet, carpetorgaddition	carpet_wire.py, CompatApiTest.java, CompatFakeOrgTest.java, CompatGcaTest.java
+quickVillagerLevelUp	carpet/general.yml	ams.quickVillagerLevelUp	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourTradeTest.java
+railPowerLimit	carpet/general.yml	carpet.railPowerLimit	9	15	9	当次改值及还原	否	carpet	PhaseOneTest.java
+realPlayerControlDisabled	carpet/general.yml	ams.realPlayerControlDisabled	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	compat_fake_shadow.py, CompatFakeRealActionsTest.java
+recordServerCommand	carpet/general.yml	org.recordServerCommand	false	all	false	当次改值及还原	否	carpet, carpetorgaddition	CompatCounterPersistenceTest.java
+redstoneComponentSound	carpet/general.yml	ams.redstoneComponentSound	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterAmsTest.java
+redstoneDustRandomUpdateOrder	carpet/general.yml	tis.redstoneDustRandomUpdateOrder	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleUpdatesTest.java
+redstoneDustRepeaterComparatorIgnoreUpwardsStateUpdate	carpet/general.yml	tis.redstoneDustRepeaterComparatorIgnoreUpwardsStateUpdate	false	true	false	当次改值及还原	否	carpet, carpettisaddition	PhaseFourRedstoneTest.java
+regeneratingDragonEgg	carpet/general.yml	ams.regeneratingDragonEgg	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatRuleDragonTest.java
+renewableBlackstone	carpet/general.yml	carpet.renewableBlackstone	false	true	false	当次改值及还原	否	carpet	PhaseTwoTest.java
+renewableCoral	leaves.yml	settings.modify.renewable-coral	false	expanded	false	当次改值及还原	否	carpet	compat_counter_events.py, CompatCounterSharedTest.java
+renewableDeepslate	leaves.yml	settings.modify.renewable-deepslate	false	true	false	当次改值及还原	否	carpet	compat_counter_events.py, PhaseTwoTest.java
+renewableDragonEgg	carpet/general.yml	tis.renewableDragonEgg	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterBlocksTest.java
+renewableDragonHead	carpet/general.yml	tis.renewableDragonHead	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleDropsTest.java
+renewableElytra	carpet/general.yml	tis.renewableElytra	0.0	0.2	0.0	当次改值及还原	否	carpet, carpettisaddition	CompatRuleDropsTest.java
+renewableNetheriteScrap	carpet/general.yml	ams.renewableNetheriteScrap	0.0	0.01	0.0	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterMobTest.java
+renewableSponges	leaves.yml	settings.modify.renewable-sponges	false	true	false	当次改值及还原	否	carpet	compat_counter_events.py, CompatCounterSharedTest.java, PhaseTwoTest.java
+repeaterHalfDelay	carpet/general.yml	tis.repeaterHalfDelay	false	true	false	当次改值及还原	否	carpet, carpettisaddition	batch2wire.py, PhaseFourRedstoneTest.java
+reusableSmithingTemplate	carpet/general.yml	org.reusableSmithingTemplate	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatRuleGameplayTest.java
+riptideIgnoreConditions	carpet/general.yml	org.riptideIgnoreConditions	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatRuleEntityTest.java
+rotatorBlock	carpet/general.yml	carpet.rotatorBlock	false	true	false	当次改值及还原	否	carpet	batch2wire.py, PhaseTwoRotationTest.java
+rottenFleshBurnedIntoLeather	carpet/general.yml	ams.rottenFleshBurnedIntoLeather	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterRecipesTest.java
+safeFlight	carpet/general.yml	ams.safeFlight	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatFakeOrgTest.java
+safePointedDripstone	carpet/general.yml	ams.safePointedDripstone	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourBlockBehaviorTest.java
+sandDupingFix	carpet/general.yml	tis.sandDupingFix	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterPortalTest.java
+scheduledRandomTickAllPlants	carpet/general.yml	ams.scheduledRandomTickAllPlants	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourPlantTest.java
+scheduledRandomTickBamboo	carpet/general.yml	ams.scheduledRandomTickBamboo	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	PhaseFourPlantTest.java
+scheduledRandomTickCactus	carpet/general.yml	ams.scheduledRandomTickCactus	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	PhaseFourPlantTest.java
+scheduledRandomTickChorusFlower	carpet/general.yml	ams.scheduledRandomTickChorusFlower	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	PhaseFourPlantTest.java
+scheduledRandomTickStem	carpet/general.yml	ams.scheduledRandomTickStem	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourPlantTest.java
+scheduledRandomTickSugarCane	carpet/general.yml	ams.scheduledRandomTickSugarCane	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	PhaseFourPlantTest.java
+scriptsAppStore	carpet/general.yml	carpet.scriptsAppStore	gnembon/scarpet/contents/programs	none	gnembon/scarpet/contents/programs	当次改值及还原	否	carpet	compat_rule_sweep.py, CompatRuleGameplayTest.java
+scriptsAutoload	carpet/general.yml	carpet.scriptsAutoload	true	false	true	当次生效并跨两次重启核对脚本	否	carpet	compat_rule_sweep.py
+scriptsDebugging	carpet/general.yml	carpet.scriptsDebugging	false	true	false	当次改值及还原	否	carpet	PhaseThreeScriptTest.java
+scriptsOptimization	carpet/general.yml	carpet.scriptsOptimization	true	false	true	当次改值及还原	否	carpet	PhaseThreeEntityTest.java, PhaseThreeEnvironmentTest.java, PhaseThreeInventoryTest.java, PhaseThreeScoreboardTest.java, PhaseThreeScriptTest.java
+sculkSensorRange	carpet/general.yml	carpet.sculkSensorRange	8	16	8	当次改值及还原	否	carpet	CompatCounterTisTest.java, CompatRuleTickTest.java, PhaseOneTest.java
+sendPlayerDeathLocation	carpet/general.yml	ams.sendPlayerDeathLocation	false	all	false	当次改值及还原	否	carpet, carpetamsaddition	CompatFakeOrgTest.java
+sensibleEnderman	carpet/general.yml	ams.sensibleEnderman	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	PhaseFourEndermanTest.java
+setAnvilExperienceConsumptionLimit	carpet/general.yml	org.setAnvilExperienceConsumptionLimit	-1	100	-1	当次改值及还原	否	carpet, carpetorgaddition	CompatRuleGameplayTest.java
+setBedrockHardness	carpet/general.yml	carpet.setBedrockHardness	-1.0	3.0	-1.0	当次改值及还原	否	carpet	compat_rule_sweep.py, PhaseOneBatchTwoTest.java, PhaseTwoPistonTest.java
+sharedVillagerDiscounts	carpet/general.yml	ams.sharedVillagerDiscounts	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatRuleEntityTest.java
+shulkerBoxCCEReintroduced	carpet/general.yml	tis.shulkerBoxCCEReintroduced	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleUpdatesTest.java
+shulkerBoxStackable	carpet/general.yml	org.shulkerBoxStackable	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatCounterObserverTest.java, CompatFakeOrgTest.java
+shulkerGolem	carpet/general.yml	ams.shulkerGolem	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterBlocksTest.java
+shulkerHitLevitationDisabled	carpet/general.yml	ams.shulkerHitLevitationDisabled	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourProjectileTest.java
+shulkerSpawningInEndCities	carpet/general.yml	carpet.shulkerSpawningInEndCities	false	true	false	当次改值及还原	否	carpet	PhaseTwoSpawnTest.java
+silverFishDropGravel	carpet/general.yml	carpet.silverFishDropGravel	false	true	false	当次改值及还原	否	carpet	batch2wire.py, PhaseFourResourceTest.java
+simpleInGameCalculator	carpet/general.yml	carpet.simpleInGameCalculator	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	batch2wire.py
+simpleUpdateSkipper	carpet/general.yml	org.simpleUpdateSkipper	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatLogSystemsTest.java, PhaseFourRedstoneTest.java
+simulationDistance	carpet/general.yml	carpet.simulationDistance	0	12	0	当次改值及还原	否	carpet	PhaseOneTest.java
+sneakInvisibility	carpet/general.yml	ams.sneakInvisibility	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterMobTest.java
+sneakToEatCake	carpet/general.yml	ams.sneakToEatCake	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	PhaseFourFoodTest.java
+sneakToEditSign	carpet/general.yml	ams.sneakToEditSign	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatFakeOrgTest.java
+snowMeltMinLightLevel	carpet/general.yml	tis.snowMeltMinLightLevel	12	0	12	当次改值及还原	否	carpet, carpettisaddition	PhaseFourEnvironmentTest.java
+softDeepslate	carpet/general.yml	org.softDeepslate	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgTest.java
+softNetherite	carpet/general.yml	org.softNetherite	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgTest.java
+softObsidian	carpet/general.yml	org.softObsidian	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgTest.java
+softOres	carpet/general.yml	org.softOres	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatFakeOrgTest.java
+soundSuppressionSimulator	carpet/general.yml	tis.soundSuppressionSimulator	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterTisTest.java
+spawnBabyProbably	carpet/general.yml	tis.spawnBabyProbably	-1.0	0.0	-1.0	当次改值及还原	否	carpet, carpettisaddition	CompatCounterSpawnTest.java
+spawnJockeyProbably	carpet/general.yml	tis.spawnJockeyProbably	-1.0	0.0	-1.0	当次改值及还原	否	carpet, carpettisaddition	CompatCounterSpawnTest.java
+spawnLeaderZombieProbably	carpet/general.yml	tis.spawnLeaderZombieProbably	-1.0	0.0	-1.0	当次改值及还原	否	carpet, carpettisaddition	CompatCounterSpawnTest.java
+speedTestCommandMaxTestSize	carpet/general.yml	tis.speedTestCommandMaxTestSize	10	100	10	当次改值及还原	否	carpet, carpettisaddition	compat_log.py
+stackableDiscounts	carpet/general.yml	ams.stackableDiscounts	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatFakeOrgTest.java
+stackableShulkerBoxes	carpet/general.yml	carpet.stackableShulkerBoxes	false	true	false	当次改值及还原	否	carpet	CompatCounterObserverTest.java, CompatFakeOrgTest.java
+staringEndermanNotAngry	carpet/general.yml	org.staringEndermanNotAngry	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	batch2wire.py, PhaseFourEndermanTest.java
+stopCommandDoubleConfirmation	carpet/general.yml	tis.stopCommandDoubleConfirmation	false	true	false	当次改值及还原	否	carpet, carpettisaddition	compat_rule_sessions.py
+stringDupeReintroduced	carpet/general.yml	ams.stringDupeReintroduced	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, CompatCounterAmsTest.java, CompatStringFarmTest.java
+strongLeash	carpet/general.yml	ams.strongLeash	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterMobTest.java, CompatRuleTravelTest.java
+structureBlockDoNotPreserveFluid	carpet/general.yml	tis.structureBlockDoNotPreserveFluid	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterTisTest.java
+structureBlockIgnored	carpet/general.yml	carpet.structureBlockIgnored	minecraft:structure_void	minecraft:air	minecraft:structure_void	当次改值及还原	否	carpet	PhaseOneTest.java
+structureBlockLimit	carpet/general.yml	carpet.structureBlockLimit	48	96	48	当次改值及还原	否	carpet	PhaseOneTest.java
+summonNaturalLightning	carpet/general.yml	carpet.summonNaturalLightning	false	true	false	当次改值及还原	否	carpet	PhaseTwoWorldTest.java
+superBow	carpet/general.yml	ams.superBow	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterAmsTest.java
+superChargedCreeper	carpet/general.yml	org.superChargedCreeper	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	batch2wire.py, CompatRuleDropsTest.java, PhaseFourMobRulesTest.java
+superLeash	carpet/general.yml	ams.superLeash	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatCounterMobTest.java
+superSecretSetting	carpet/general.yml	carpet.superSecretSetting	false	true	false	开启时停发同步，恢复后核对完整快照	否	carpet	batch2wire.py, compat_rule_sweep.py, PhaseOneTest.java
+superZombieDoctor	carpet/general.yml	ams.superZombieDoctor	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	CompatRuleEntityTest.java
+suppressionMismatchInDestroyBlockPosWarn	carpet/general.yml	org.suppressionMismatchInDestroyBlockPosWarn	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatRuleDiagnosticsTest.java
+synchronizedLightThread	carpet/general.yml	tis.synchronizedLightThread	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogAdvancedTest.java
+syncServerMsptMetricsData	carpet/general.yml	tis.syncServerMsptMetricsData	false	true	false	当次改值及还原	否	carpet, carpettisaddition	compat_log.py
+testRule	carpet/general.yml	ams.testRule	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py
+thickFungusGrowth	carpet/general.yml	carpet.thickFungusGrowth	false	random	false	当次改值及还原	否	carpet	batch2wire.py, PhaseOneBatchTwoTest.java
+tickCommandCarpetfied	carpet/general.yml	tis.tickCommandCarpetfied	false	true	false	当次改值及还原	否	carpet, carpettisaddition	compat_log.py, compat_rule_sweep.py, CompatLogAccessTest.java
+tickCommandEnhance	carpet/general.yml	tis.tickCommandEnhance	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogAccessTest.java
+tickCommandPermission	carpet/general.yml	tis.tickCommandPermission	3	true	3	核对 TIS 实际权限及 Carpet 设置值	否	carpet, carpettisaddition	compat_rule_sweep.py, CompatLogAccessTest.java
+tickFreezeCommandToggleable	carpet/general.yml	tis.tickFreezeCommandToggleable	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogAccessTest.java
+tickFreezeDeepCommand	carpet/general.yml	tis.tickFreezeDeepCommand	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogAccessTest.java
+tickProfilerCommandsReintroduced	carpet/general.yml	tis.tickProfilerCommandsReintroduced	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogAccessTest.java
+tickSprintZeroMeansStop	carpet/general.yml	tis.tickSprintZeroMeansStop	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogAccessTest.java
+tickWarpCommandAsAnAlias	carpet/general.yml	tis.tickWarpCommandAsAnAlias	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogAccessTest.java
+tileTickLimit	carpet/general.yml	tis.tileTickLimit	65536	1024	65536	当次改值及还原	否	carpet, carpettisaddition	CompatRuleTickTest.java
+tiscmNetworkProtocol	carpet/general.yml	tis.tiscmNetworkProtocol	false	true	false	当次改值及还原	否	carpet, carpettisaddition	compat_log.py, compat_log_possession.py, compat_scarpet_sessions.py
+tntDoNotUpdate	carpet/general.yml	carpet.tntDoNotUpdate	false	true	false	当次改值及还原	否	carpet	PhaseFourTntControlTest.java, PhaseOneTest.java
+tntDupingFix	carpet/general.yml	tis.tntDupingFix	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterTisTest.java
+tntFuseDuration	carpet/general.yml	tis.tntFuseDuration	80	0	80	核对 TIS 取值范围及 Carpet 设置值	否	carpet, carpettisaddition	batch2wire.py, compat_rule_sweep.py, PhaseFourTntControlTest.java
+tntIgnoreRedstoneSignal	carpet/general.yml	tis.tntIgnoreRedstoneSignal	false	true	false	当次改值及还原	否	carpet, carpettisaddition	batch2wire.py, CompatCounterTisTest.java, PhaseFourTntControlTest.java
+tntPowerController	carpet/general.yml	ams.tntPowerController	-1.0	3.0	-1.0	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, compat_rule_sweep.py, PhaseFourTntControlTest.java
+tntPrimerMomentumRemoved	carpet/general.yml	carpet.tntPrimerMomentumRemoved	false	true	false	当次改值及还原	否	carpet	PhaseOneBatchTwoTest.java, PhaseTwoTntTest.java
+tntRandomRange	carpet/general.yml	carpet.tntRandomRange	-1.0	0.5	-1.0	当次改值及还原	否	carpet	compat_rule_sweep.py, CompatRuleTisEffectsTest.java, PhaseThreeScriptTest.java, PhaseTwoExplosionTest.java
+tooledTNT	carpet/general.yml	tis.tooledTNT	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterTisTest.java
+totallyNoBlockUpdate	carpet/general.yml	tis.totallyNoBlockUpdate	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogAdvancedTest.java, CompatRuleUpdatesTest.java
+totemOfUndyingInvincibleTime	carpet/general.yml	org.totemOfUndyingInvincibleTime	false	true	false	当次改值及还原	是	carpet, carpetorgaddition	carpet_wire.py, CompatFakeOrgTest.java
+toughWitherRose	carpet/general.yml	tis.toughWitherRose	false	true	false	当次改值及还原	否	carpet, carpettisaddition	PhaseFourEnvironmentTest.java
+truePeacefulMode	carpet/general.yml	org.truePeacefulMode	false	true	false	当次改值及还原	是	carpet, carpetorgaddition	carpet_wire.py
+turtleEggFastHatch	carpet/general.yml	org.turtleEggFastHatch	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	PhaseFourMobTimingTest.java
+turtleEggFastMine	carpet/general.yml	org.turtleEggFastMine	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatRuleTravelTest.java
+turtleEggTrampledDisabled	carpet/general.yml	tis.turtleEggTrampledDisabled	false	true	false	当次改值及还原	否	carpet, carpettisaddition	PhaseFourEnvironmentTest.java
+ultraSecretSetting	carpet/general.yml	tis.ultraSecretSetting	false	true	false	当次改值及还原	否	carpet, carpettisaddition	compat_rule_sweep.py, CompatLogAccessTest.java, CompatLogTest.java
+undeadDontBurnInSunlight	carpet/general.yml	tis.undeadDontBurnInSunlight	false	true	false	当次改值及还原	否	carpet, carpettisaddition	PhaseFourEnvironmentTest.java
+undyingCoral	carpet/general.yml	ams.undyingCoral	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	batch2wire.py, PhaseFourBlockBehaviorTest.java
+updateSkippingSimulator	carpet/general.yml	tis.updateSkippingSimulator	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleUpdatesTest.java
+updateSuppressionBlock	carpet/general.yml	carpet.updateSuppressionBlock	-1	0	-1	当次改值及还原	否	carpet	CompatRuleUpdatesTest.java
+updateSuppressionSimulator	carpet/general.yml	tis.updateSuppressionSimulator	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatLogSystemsTest.java, CompatRuleUpdatesTest.java, compat_suppression_wire.py
+useItemCooldownDisabled	carpet/general.yml	ams.useItemCooldownDisabled	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	PhaseFourCooldownTest.java
+vaultBlacklistDisabled	carpet/general.yml	tis.vaultBlacklistDisabled	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterTisTest.java
+viewDistance	carpet/general.yml	carpet.viewDistance	0	12	0	当次改值及还原	否	carpet	PhaseOneTest.java
+villagerHeal	carpet/general.yml	org.villagerHeal	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatRuleEntityTest.java
+villagerInfiniteTrade	carpet/general.yml	org.villagerInfiniteTrade	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	batch2wire.py, PhaseFourTradeTest.java
+villagerVoidTrading	carpet/general.yml	org.villagerVoidTrading	false	true	false	当次改值及还原	否	carpet, carpetorgaddition	CompatRuleGameplayTest.java
+violentNetherPortalCreation	carpet/general.yml	tis.violentNetherPortalCreation	false	replaceable	false	当次改值及还原	否	carpet, carpettisaddition	CompatCounterPortalTest.java
+visualizeProjectileLoggerEnabled	carpet/general.yml	tis.visualizeProjectileLoggerEnabled	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleTisEffectsTest.java
+voidDamageAmount	carpet/general.yml	tis.voidDamageAmount	4.0	0.0	4.0	当次改值及还原	否	carpet, carpettisaddition	PhaseFourVoidTest.java
+voidDamageIgnorePlayer	carpet/general.yml	tis.voidDamageIgnorePlayer	false	true	false	当次改值及还原	否	carpet, carpettisaddition	batch2wire.py, PhaseFourVoidTest.java
+voidRelatedAltitude	carpet/general.yml	tis.voidRelatedAltitude	-64.0	-512.0	-64.0	当次改值及还原	否	carpet, carpettisaddition	PhaseFourVoidTest.java
+welcomeMessage	carpet/general.yml	ams.welcomeMessage	false	true	false	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_sessions.py
+wetExplosionReintroduced	carpet/general.yml	tis.wetExplosionReintroduced	false	true	false	当次改值及还原	否	carpet, carpettisaddition	batch2wire.py, PhaseFourExplosionEffectsTest.java
+witchGlowstoneDustDropController	carpet/general.yml	ams.witchGlowstoneDustDropController	-1	1	-1	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_sweep.py, CompatCounterMobTest.java
+witchRedstoneDustDropController	carpet/general.yml	ams.witchRedstoneDustDropController	-1	1	-1	当次改值及还原	否	carpet, carpetamsaddition	compat_rule_sweep.py, CompatCounterMobTest.java
+witherSpawnedSoundDisabled	carpet/general.yml	tis.witherSpawnedSoundDisabled	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRulePacketTest.java
+xpFromExplosions	carpet/general.yml	carpet.xpFromExplosions	false	true	false	当次改值及还原	否	carpet	PhaseTwoWorldTest.java
+xpNoCooldown	carpet/general.yml	carpet.xpNoCooldown	false	true	false	当次改值及还原	否	carpet	PhaseFourExperienceTest.java, PhaseTwoTest.java
+xpTrackingDistance	carpet/general.yml	tis.xpTrackingDistance	8.0	0.0	8.0	当次改值及还原	否	carpet, carpettisaddition	batch2wire.py, PhaseFourExperienceTest.java
+yeetAsyncTaskExecutionDelay	carpet/general.yml	tis.yeetAsyncTaskExecutionDelay	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleClockTest.java
+yeetIdleMspt	carpet/general.yml	tis.yeetIdleMspt	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleClockTest.java, CompatRuleTickTest.java
+yeetOutOfOrderChatKick	carpet/general.yml	tis.yeetOutOfOrderChatKick	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRulePacketTest.java
+yeetUpdateSuppressionCrash	carpet/general.yml	tis.yeetUpdateSuppressionCrash	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleUpdatesTest.java, compat_suppression_wire.py
+zombifiedPiglinDropLootIfAngryReintroduced	carpet/general.yml	tis.zombifiedPiglinDropLootIfAngryReintroduced	false	true	false	当次改值及还原	否	carpet, carpettisaddition	CompatRuleDropsTest.java

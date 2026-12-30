@@ -2,11 +2,11 @@
 
 仓库根目录对应开发机工作区的 `source/`，保留 Leaves 的 Git 历史和 Gradle 目录结构。`rsc/` 保存配套说明、测试源码、示例配置、启动脚本和验收摘要。每次记录新版本时，同步源码和配套文件。
 
-## 当前发布版
+## 本机验收版
 
-本机分发包的核心提交为 `60321df`，测试工具到 `1b6ded7`，位于 `main`。两者的服务端源码一致。复验见[交接文档](交接文档.md)、[整包验收摘要](logs/carpet-494-checks.log)和[分组清单](notes/carpet-验证清单.md)。
+`port/gca-inventory-26.3` 的分发核心为 `3747f8b`，后续验收脚本和文档不改变运行代码。复验见[交接文档](交接文档.md)、[整包验收摘要](logs/carpet-gca-checks.log)和[分组清单](notes/carpet-验证清单.md)。
 
-在包含 `server/` 与 `logs/` 的开发机工作区执行 `sha256sum -c logs/carpet-494-sha256.txt`。Git 只保存源码与配套文件。[发布页](https://github.com/BaiLanYaQWQ/RSC-Leaves/releases/tag/carpet-494)提供 Leavesclip 和单文件校验值，Bundler 用于本地验收。新构建包含时间和 Git 信息，校验值会改变。上一版 `carpet-492` 使用[旧验收记录](logs/carpet-492-checks.log)和[旧校验值](logs/carpet-492-sha256.txt)。
+在包含 `server/` 与 `logs/` 的开发机工作区执行 `sha256sum -c logs/carpet-gca-sha256.txt`。Git 只保存源码与配套文件。新构建会写入时间和 Git 信息，校验值会改变。上次发布的 [`carpet-494`](https://github.com/BaiLanYaQWQ/RSC-Leaves/releases/tag/carpet-494) 使用[旧验收记录](logs/carpet-494-checks.log)和[旧校验值](logs/carpet-494-sha256.txt)。
 
 ## 从源码构建
 
@@ -29,7 +29,7 @@
 python3 -B rsc/verify.py --mode all --eula-file ../rsc-test/eula.txt --keep
 ```
 
-本轮有 11 种独立模式。`all` 按表中顺序执行，核对每种模式的 `PASS` 及最终退出码。脚本会在临时目录生成隔离世界，只监听 `127.0.0.1` 的临时端口。客户端以离线模式加入，使用白名单，不开放 RCON。它从 Bundler 提取编译依赖，将测试插件装进临时世界。`--keep` 保留日志和测试世界，失败时无论是否传参都会保留。日志目录见第一行 `Sandbox`。切勿对正式服运行测试插件或手动连接这些探针。
+本轮有 14 种独立模式。`all` 按表中顺序执行，核对每种模式的 `PASS` 及最终退出码。脚本会在临时目录生成隔离世界，只监听 `127.0.0.1` 的临时端口。客户端以离线模式加入，使用白名单，不开放 RCON。它从 Bundler 提取编译依赖，将测试插件装进临时世界。`--keep` 保留日志和测试世界，失败时无论是否传参都会保留。日志目录见第一行 `Sandbox`。切勿对正式服运行测试插件或手动连接这些探针。
 
 | `--mode` | 检查范围 |
 | --- | --- |
@@ -38,6 +38,9 @@ python3 -B rsc/verify.py --mode all --eula-file ../rsc-test/eula.txt --keep
 | `hidden` | Org 隐藏功能、903 组规则标识与客户端权限 |
 | `owner` | 服主和代理身份、设置越权保护与观察器 |
 | `bots` | 命令别名、选择器、定时重登时新旧旁观者的 TAB 与队伍数据包、插件取消、附身与真人影子交还 |
+| `gca` | 实际创建 `/player` 假人，空手打开、点击菜单、切换语言、验证攻击、破坏、使用和末影箱控制页。`full` 另测插件取消和物品转移 |
+| `suppression` | 真实传送门拆框对照、TIS 和 AMS 两条抑制路径、双人六语告警与静默、封装异常恢复和 Bukkit 回调 |
+| `servux` | 关闭 Carpet 的新服默认值、禁用重启、种子显式共享、村庄结构、HUD、实体 NBT、两版粘贴、图层、授权和中断。可附加下方模组编解码检查 |
 | `rules` | 启用隐藏项，以 3 次进程启动检查 494 项写入、同步、两套配置、矿车、潜影盒、脚本自动加载和恢复默认值 |
 | `clock` | 空服暂停、恢复和计时、无活动票据时的世界更新、异步任务与 Moonrise 的额外区块任务 |
 | `gameplay` | 方块与生物、实际收包、假人模式与连续挖掘、服务列表、指令权限、AMS 欢迎消息、二次确认停服 |
@@ -47,6 +50,22 @@ python3 -B rsc/verify.py --mode all --eula-file ../rsc-test/eula.txt --keep
 | `all` | 顺序运行以上所有模式 |
 
 `--jar` 和 `--clip` 可分别指定同一次构建的 Bundler 和 Leavesclip。`clip` 模式从 paperweight 缓存读取原版 26.3 服务端，并按 Leavesclip 清单校验 SHA-256。也可通过 `--mojang-server` 指定现有的原版 Jar。测试跳过外部语言目录下载，直接校验包内资源。Minecraft Services 发现接口或公钥请求的读取超时会单独记录，不影响离线回环协议判定。
+
+[客户端配置](client/config/litematica.json)供没有现成配置的 Litematica 26.3 实例使用。测试用发布版 `Configs.loadFromFile` 和 `saveToFile` 在隔离游戏目录读写了配置。已有客户端请按[部署说明](server/部署说明.md#servux-与投影粘贴)在界面中合并三项。
+
+### 用发布版模组复测 Servux
+
+仅在 `--mode servux` 或 `--mode all` 下可选。将以下三个 **Fabric 26.3** 原始 Jar 放在同一个目录内，保持原文件名。脚本只读取指定文件，并先按 [SHA-512 清单](notes/testplugin/servux/SHA512SUMS) 校验。模组只在单独的客户端编解码进程中运行，不装入服务端或测试插件。
+
+- [MaLiLib 0.30.4](https://modrinth.com/mod/malilib/version/FYrw9l7s)
+- [Litematica 0.29.3](https://modrinth.com/mod/litematica/version/1x4fInAx)
+- [MiniHUD 0.41.4](https://modrinth.com/mod/minihud/version/Z6YJFFsj)
+
+```bash
+python3 -B rsc/verify.py --mode servux --eula-file ../rsc-test/eula.txt --servux-mods ../client-mods --keep
+```
+
+前三次启动使用独立协议客户端。带 `--servux-mods` 会恢复默认配置并再启动一次，用[模组报文测试](notes/testplugin/servux/PublishedServuxCodec.java)生成请求和解码回复。核对层选区、跨区块的容器朝向、物品、进度与完成、村庄结构和 HUD。此测试不启动图形客户端。另在 `servux/codec/` 保存输入输出帧及日志。
 
 ### 对照 Lophine
 
@@ -61,11 +80,11 @@ python3 -B rsc/check_reference.py "$reference" \
 
 ## 复原开发机的目录结构
 
-需要恢复工作区布局时，在空目录内将 `main` 分支克隆为 `source`，然后从该空目录执行以下命令。下列步骤只还原跟踪文件并应用补丁，实际 Jar 和本机备份单独保留。
+需要恢复工作区布局时，在空目录内将本轮 Git 备份中的 `port/gca-inventory-26.3` 分支克隆为 `source`，然后从该空目录执行以下命令。下列步骤只还原跟踪文件并应用补丁，实际 Jar 和本机备份单独保留。
 
 ```sh
 export WORKSPACE="$PWD"
-cp -R source/rsc/notes source/rsc/server source/rsc/logs .
+cp -R source/rsc/notes source/rsc/server source/rsc/client source/rsc/logs .
 cp source/rsc/build.sh source/rsc/交接文档.md .
 cp source/rsc/WORKSPACE.md README.md
 ./build.sh patches

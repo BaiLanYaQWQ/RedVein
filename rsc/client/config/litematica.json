@@ -1,0 +1,9 @@
+{
+  "Generic": {
+    "entityDataSync": {
+      "enabled": true
+    },
+    "pasteUsingServux": true,
+    "pasteToMcFunctionFiles": false
+  }
+}

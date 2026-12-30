@@ -1,8 +1,21 @@
 # RSC-Leaves 的 Carpet 兼容性
 
-这份记录对应 Minecraft 26.3，供 RSC 服升级和回退时核对。原始工作保存在 `carpet-156`，上次整包保存在 `carpet-492`，本次整包对应 `carpet-494`。可用 `/carpet list implemented` 或[规则索引](Carpet规则索引.md)核对游戏功能、原版内置行为及测试项。
+这份记录对应 Minecraft 26.3，供我在 RSC 服升级和回退时核对。`carpet-156`、`carpet-492`、`carpet-494` 保留各阶段的基线。用 `/carpet list implemented` 或[规则索引](Carpet规则索引.md)核对游戏功能、原版内置行为及测试项。
 
-## 2026-12-30 整包验收
+## 2026-12-30 GCA、更新抑制与 Servux
+
+本机开发分支 `port/gca-inventory-26.3`，运行核心 `3747f8b`。上游核对至 [Lophine `066b3d2`](https://github.com/LophineLabs/Lophine/tree/066b3d2e7b519005a7b04331ad2cfde545412202)。新补丁按 Leaves 的编号保存，所有运行代码与资源均随本服打包。494 项配置和旧通道继续保留。
+
+| 入口 | 本轮变更 | 验证方式 |
+| --- | --- | --- |
+| `/player … spawn` | 按 `OrgPlayerInventoryMenus` 的位置、物品模型、状态颜色和提示接入 GCA。实际动作与指示灯共用状态。保留 Leaves 插件取消与影子权限限制 | `gca` 发送正常交互、菜单和语言包，`full` 额外验证插件、排序、换装、失效菜单和 54 格箱 |
+| 切门和告警 | Minecraft 补丁 `0632` 识别包在外层异常中的更新抑制，事件只发一次。Bukkit 补全静态处理器列表。按每位玩家的语言渲染黄色提示，控制台继续输出英文 | `suppression` 分别测试无抑制、TIS 模拟、真实 AMS 自定义抑制器、网络包与世界刻回调 |
+| Servux | 保持 `leaves-carpet-support` 原有开关。默认启用四个数据协议和粘贴，保留种子隐私。2/1 版处理实体和投影，3/2 版处理 HUD 与结构。兼容 MaLiLib 空请求、分片、压缩 NBT、两种调色板和进度消息 | `servux` 检查新配置、明确禁用、共享种子。可另用固定模组的编解码器测 26.3 收发 |
+| 投影范围 | `3747f8b` 修复选择渲染层后仍覆盖整幅投影的问题。按旋转后的实际坐标裁剪放置范围，空选区不排队。中断时保留已写入的部分 | 在 X=15 选单层，相邻 X=16 的木桶及物品保留。另测 Y 轴负向选区、Z 轴旋转跨区块和实体筛选 |
+
+[安装及权限](../server/部署说明.md) · [分项复测](carpet-验证清单.md) · [验收摘要](../logs/carpet-gca-checks.log) · [SHA-256](../logs/carpet-gca-sha256.txt)
+
+## 2026-12-30 上次发布的 carpet-494
 
 `main` 的分发核心为 `60321df`。随后 `5995f23` 加入真实 `start.sh` 启动检查，`0f43aed` 在受限 Scarpet 光照测试中等候本批 StarLight 更新完成再读数。`e9c6034` 分开验证了插件取消小麦受损和取消收割，`1b6ded7` 让存档测试在下一刻请求关闭，避免把同步保存的耗时计入 Paper 的关服监测。四次提交均未改动服务端源码。核对范围见[分组清单](carpet-验证清单.md)，包校验值见 [SHA-256](../logs/carpet-494-sha256.txt)。原来的[刷线机分项记录](../logs/carpet-audit-029600d-checks.log)留作对照。
 

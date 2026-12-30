@@ -1,0 +1,393 @@
+RSC-Leaves 26.3    本机验收    2026-12-30
+Core    3747f8bb61ec2ddd034a24715157a2adae451f65
+Boot    26.3-DEV-port/gca-inventory-26.3@3747f8b
+Tests   fec2a136acb86b3ab0f2cb2f2f88251427765b5f
+Git     port/gca-inventory-26.3    previous release carpet-494 / b7abf14 / core 60321df
+Leaves  dev/26.3 61984ac    Paper 26.3 #248 0727243c940172f6731dc63bc195917b629b71f9
+Lophine ver/26.3 066b3d2e7b519005a7b04331ad2cfde545412202
+JDK     OpenJDK 25.0.5.1    Gradle 9.2.1
+以下为本机离线白名单回环测试摘要。测试对象为同批 Leavesclip 和 Bundler。
+无正式服连接、正式服插件或图形渲染。原始日志、JUnit XML 和补充联调数据只保存在本机备份。
+
+Distribution SHA-256
+--------------------
+c6e64382cb168fad7d3cc606a8f4ab7de2eb3357b6cae54b0e7ef6b9c7856bfc  server/leaves-26.3.jar
+leaves-26.3.jar    68202613 bytes
+33acf53288927365788b885b19bd3b7dacce836ee8bd93c17168ec8e40345b0f  server/leaves-26.3-bundler.jar
+leaves-26.3-bundler.jar    112402309 bytes
+Installed 26.3 server SHA-256    e55685615b72d64af6de29fe8f08afc1602a669716475bc0119c133a764fefb5
+
+Build, patches and test reports
+-------------------------------
+Working tree    :leaves-server:createBundlerJar :leaves-server:createLeavesclipJar
+BUILD SUCCESSFUL in 1m 52s
+Independent checkout    applyAllPatches
+BUILD SUCCESSFUL in 56s
+Independent checkout    --no-build-cache :leaves-api:test --rerun :leaves-server:test --rerun build :leaves-server:createBundlerJar :leaves-server:createLeavesclipJar --continue
+BUILD SUCCESSFUL in 3m 25s
+离线复用已核对的 Paper 和 Mojang 缓存，在独立构建内使用本地注解源码并关闭 Javadoc 外链。
+Mojang version JSON SHA-1 bf32ea63c2916b974ab4eaa7af9b7b5a333b6448
+Mojang server SHA-1 33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c
+PASS equal generated trees    paper-api 47fd65d3c5ee603a56639f1757d51b0e86ac0623
+PASS equal generated trees    paper-server e0d4c97c24035187eb32f197330c63f00ee45675
+PASS equal generated trees    leaves-server/src/minecraft/java fec70d85156a2e68e0b09fb84874e232ef3234a6
+leaves-api 36 {'tests': 481, 'failures': 0, 'errors': 0, 'skipped': 2} passed 479
+leaves-server 110 {'tests': 10282, 'failures': 0, 'errors': 0, 'skipped': 22} passed 10260
+JUnit 10739 passed, 24 skipped, 0 failures, 0 errors
+独立 Jar 共有 12312 个核心类，12297 个逐字节相同。其余 15 个的 javap 公开接口和指令相同。
+差异包括调试信息、合成参数和 CubicSpline 一处私有合成方法的返回类型。未要求构建时间、分支或 Jar 哈希相同。
+PASS constant, multi-point, nested splines, 771 samples
+
+Upstream snapshot and packaged resources
+----------------------------------------
+PASS config paths, modules, types, defaults and restart flags: 495 entries
+     {'FakePlayerCompatConfig': 11, 'GeneralCompatConfig': 481, 'RemovedConfig': 1, 'WoolHopperCounterConfig': 2}
+PASS upstream manager/rule pairs and config bindings: 533 entries
+PASS 370 additional Leaves identities, 497 distinct names including PCA
+PASS ordered rule metadata: 482 entries
+PASS Scarpet apps and libraries (line margins ignored): 11 entries
+PASS AMS and TIS language files: 6 entries
+PASS Org action text in Leaves: 306 entries
+PASS plugin API source without comments: 8 entries
+lophine-api/paper-patches 0015-Expose-Carpet-plugin-API.patch
+lophine-server/paper-patches 0025-Implement-Carpet-plugin-API-entry-point-and-lifecycl.patch
+lophine-server/minecraft-patches 0131-Carpet-features.patch, 0132-Carpet-AMS-features.patch, 0133-Carpet-ORG-features.patch, 0134-Carpet-TIS-features.patch, 0158-Carpet-Fixes-Remove-the-recipe-matching-stream.patch
+PASS bundled Carpet resources: 34 entries
+PASS all 16 Lophine class references resolve to bundled API classes
+PASS en_us 1416 strings, 140 UI keys, 494 covered rules
+PASS es_ar 1216 strings, 140 UI keys, 494 covered rules
+PASS fr_fr 1216 strings, 140 UI keys, 494 covered rules
+PASS pt_br 1216 strings, 140 UI keys, 494 covered rules
+PASS zh_cn 1479 strings, 140 UI keys, 494 covered rules
+PASS zh_tw 1540 strings, 140 UI keys, 494 covered rules
+PASS en_us 102 Org action messages
+PASS zh_cn 102 Org action messages
+PASS zh_tw 102 Org action messages
+
+GCA and portal checks
+---------------------
+[21:40:21 INFO]: [GCA] PASS packet vetoes, attacks at 12/24, clicks, sorting, locale, ender controls, removal and 54-slot storage
+PASS en_us Attack every 12 game tick: Off ['Right click: Left click once']
+PASS zh_cn 间隔12游戏刻攻击：关 ['右键单击：仅左键一次']
+PASS en_us Attack every 12 game tick: Off ['Right click: Left click once']
+PASS zh_cn 间隔12游戏刻攻击：关 ['右键单击：仅左键一次']
+PASS GCA models, colors, lore and tags, all six locales, two simultaneous viewers
+PASS en_us Attack every 12 game tick: Off ['Right click: Left click once']
+PASS live /player command indicators for continuous, interval 1, interval 12 and stop
+PASS interval attack kills the target, then second click toggles attack off
+PASS hotbar, one-shot and continuous attack break blocks and stop protects the replacement
+PASS /player inventory, one-shot and continuous use change note block pitch
+PASS sneak interaction, ender panel, sneak and jump buttons, actual jump and quit
+PASS off ordinary broken frame collapses
+PASS tis portal slice, persistence and normal update recovery
+PASS ams portal slice, persistence and normal update recovery
+PASS powered_rail true 动力铁轨 Redstone Wire
+PASS redstone_wire true 动力铁轨 Redstone Wire
+PASS powered_rail true Rails de propulsion 紅石線
+PASS redstone_wire true Rails de propulsion 紅石線
+PASS powered_rail true Riel propulsor Fio de redstone
+PASS redstone_wire true Riel propulsor Fio de redstone
+PASS six client locales for both sources with language auto
+PASS redstone_wire true 动力铁轨 红石线
+PASS powered_rail silence 动力铁轨 红石线
+PASS redstone_wire false 动力铁轨 红石线
+PASS forced language, AMS silence, guard without AMS broadcast
+[21:51:02 INFO]: [SuppressionTest] [SUPPRESSION] PASS wrapped packet and world tick, events once, watchdog, unrelated error, subsequent ticks
+拆框对照在真实点燃的 2x3 地狱门进行。TIS 路径使用受控模拟，AMS 金块路径关闭 TIS。未耗尽真实 JVM 栈。
+
+Servux defaults, permissions, placements and client codecs
+----------------------------------------------------------
+01-compat_servux_wire
+PASS HUD spawn {'spawnPosY': -60, 'id': 'servux:hud_metadata', 'spawnDimension': 'minecraft:overworld', 'servux': 'servux-fabric-26.3-leaves-26.3-DEV-3747f8b', 'spawnPosZ': 0, 'spawnPosX': 0}
+PASS entity_data and litematics v2 simple + bulk NBT, 7 gold ingots in barrel
+PASS two-fragment LitematicaPaste v2, OP placed oak_log[axis=x] at 10 100 8, creative guest and survival OP blocked
+PASS HUD spawn {'spawnPosY': -60, 'id': 'servux:hud_metadata', 'spawnDimension': 'minecraft:overworld', 'servux': 'servux-fabric-26.3-leaves-26.3-DEV-3747f8b', 'spawnPosZ': 0, 'spawnChunkRadius': 10, 'spawnPosX': 0}
+PASS entity_data and litematics v1 simple + bulk NBT, 7 gold ingots in barrel
+PASS two-fragment LitematicaPaste v1, OP placed oak_log[axis=x] at 9 100 8, creative guest and survival OP blocked
+PASS cross-chunk rotation, two actual axis=z blocks, v2 progress, completion and Chinese action bar
+PASS cancel and game mode change retain first chunk and prevent second chunk
+PASS unregister clears pending upload, mismatched data refused, next upload recovered, replace modes and tile NBT
+PASS unknown palette entries do not clear existing blocks or items, all-solid palette starts at index zero
+PASS permission revocation and disconnect cancel any remaining chunk writes
+PASS single X layer schedules one chunk and preserves adjacent barrel and seven gold ingots
+PASS inclusive Y range with negative height, all above and all below
+PASS Z range across chunks after either main or subregion rotation
+PASS only the selected entity was spawned
+PASS empty and invalid selections never expand, explicit all ignores the view filter
+02-compat_servux_wire-disabled
+PASS disabled Servux, no channel replies and neither OP upload placed blocks
+03-compat_servux_wire-village
+PASS structure v3, 106 real village pieces, seed explicitly enabled
+PASS structure v2, 106 real village pieces, seed explicitly enabled
+04-compat_servux_wire-published
+PASS actual OP placement across chunks, oak log X, barrel west with seven gold ingots
+PASS MaLiLib render selection preserves the excluded barrel, orientation and 13 diamonds
+在上一候选包 a1e60a8 发现 rendered_only 跨区块越界，改用 3747f8b 复测同一份请求。
+REPRODUCED excluded X=16 got oak_log, replacing the existing barrel
+PASS selected X=15 got pasted
+PASS excluded X=16 preserved existing barrel and inventory
+附加的独立世界联调，使用临时游戏目录和不带渲染器的客户端对象。发布版模组的配置和握手方法直接执行。
+Minecraft 26.3 client    e877b6a07acd633fb3bb475002175cec036e7b87    Fabric Loader 0.19.5    Fabric API 0.170.0+26.3
+MaLiLib 0.30.4    Litematica 0.29.3    MiniHUD 0.41.4    hashes in notes/testplugin/servux/SHA512SUMS
+配置顺序为 entityDataSync, pasteUsingServux, pasteToMcFunctionFiles
+PASS requests and layer selection encoded by published client jars
+Official defaults false true false
+PASS {"Generic":{"entityDataSync":{"enabled":true,"hotkey":{"keys":""}},"pasteUsingServux":true,"pasteToMcFunctionFiles":false}}
+PASS Litematica receiveServuxMetadata=true hasServuxServer=true servux-fabric-26.3-leaves-26.3-DEV-3747f8b
+PASS SchematicPlacement.toData(true) paste
+PASS SchematicPlacement.toData(true) layer
+PASS actual OP placement across chunks, oak log X, barrel west with seven gold ingots
+PASS MaLiLib render selection preserves the excluded barrel, orientation and 13 diamonds
+PASS litematics v2 servux-fabric-26.3-leaves-26.3-DEV-3747f8b
+PASS entity_data v2 servux-fabric-26.3-leaves-26.3-DEV-3747f8b
+PASS hud_metadata v3 servux-fabric-26.3-leaves-26.3-DEV-3747f8b
+PASS structures v3 servux-fabric-26.3-leaves-26.3-DEV-3747f8b
+PASS MiniHUD village pieces 106
+PASS MiniHUD spawn, seed withheld, mob caps and TPS
+PASS Litematica remaining chunks, Chinese name, selected layer and completion
+PASS Litematica simple and bulk plus MiniHUD entity data, each with seven gold ingots
+WARN servux/realcodec.log Minecraft Services read timeouts: 1
+本机用 SchematicPlacement.createTemporary 和 toData(true) 生成两次放置。额外联调独立于下方 --mode all。
+
+494 configuration entries
+-------------------------
+PASS initial 494 live values and 487 + 7 files roundtrip
+PASS rule sweep roundtrip 997 client commands
+PASS initial 494 live values and 487 + 7 files loaded
+PASS rule sweep loaded 3 client commands
+PASS initial 494 live values and 487 + 7 files restored
+PASS rule sweep restored 0 client commands
+491 项直接改值、读回并还原。experimentalMinecartEnabled、largeShulkerBox、scriptsAutoload 另经两次重启核对。
+carpet-gca-rules.tsv SHA-256    4457a77204108035fc26fdc38868df386f43f9270048af5aa0c4ac841cec98df
+
+verify.py --mode all --servux-mods, loopback only
+-------------------------------------------------
+每次启动均限制在临时白名单世界。已去掉路径、端口和时间戳，保留测试顺序和 Minecraft Services 读取超时记录。
+离线验收不覆盖在线认证。离线服务中的发现或公钥读取超时不参与游戏行为判定。
+PASS bundled plugin API references and language files
+PASS compiled probes against the bundler
+full/cold
+PASS empty world, all 487 independent defaults, clean shutdown
+full/probes
+PASS Paper startup, config, API, rule inventory, fake players and in-world probes
+PASS compat_log-CarpetTester-logs
+PASS compat_log-CarpetTester-tick
+PASS compat_log-CarpetTester-tis
+PASS batch2wire-CarpetTester-protocol
+PASS batch2wire-CarpetTester-commands
+PASS batch2wire-CarpetTester-gate
+PASS batch2wire-CarpetGuest-protocol
+PASS batch2wire-CarpetGuest-commands
+PASS batch2wire-CarpetGuest-scriptwire
+PASS batch2wire-CarpetTester-scriptfull
+PASS batch2wire-CarpetTester-scriptwire
+PASS batch2wire-CarpetTester-saveclick
+PASS batch2wire-CarpetTester-playerhelp
+PASS compat_ams
+PASS compat_scarpet_sessions
+PASS compat_scarpet_dimensions
+PASS compat_scarpet_lifecycle
+PASS compat_scarpet_bundled
+PASS compat_scarpet_lock
+PASS compat_scarpet_actors
+PASS compat_scarpet-events
+PASS compat_scarpet-decisions
+PASS compat_scarpet-interactions
+PASS compat_scarpet-explosions
+PASS compat_scarpet-damage
+PASS compat_scarpet-vetoes
+PASS compat_fake_shadow
+PASS batch2wire-UpdateTester-updates
+PASS batch2wire-UpdateTester-pistons
+PASS batch2wire-UpdateTester-redstone
+PASS batch2wire-UpdateTester-containers
+PASS batch2wire-UpdateTester-effects
+PASS batch2wire-CarpetGuest-scriptguest
+PASS batch2wire-CarpetTester-menu
+PASS batch2wire-CarpetTester-languages
+full/save
+full/restore
+PASS batch2wire-CarpetGuest-ruleflags
+PASS app data, immediate stop and cold restart, client sync and reset of both config stores
+PASS full
+legacy/probes
+PASS Paper startup, config, API, rule inventory, fake players and in-world probes
+PASS batch2wire-CarpetTester-script
+PASS batch2wire-CarpetTester-scriptworld
+PASS batch2wire-CarpetTester-scriptenvironment
+PASS batch2wire-CarpetTester-scriptentities
+PASS batch2wire-CarpetTester-scriptscores
+PASS legacy
+hidden/probes
+PASS Paper startup, config, API, rule inventory, fake players and in-world probes
+PASS batch2wire-CarpetTester-protocol
+PASS batch2wire-CarpetTester-commands
+PASS batch2wire-CarpetGuest-protocol
+PASS batch2wire-CarpetGuest-commands
+PASS compat_log-CarpetTester-path
+PASS compat_fake_bedrock
+PASS batch2wire-CarpetTester-menu
+PASS batch2wire-CarpetTester-languages
+PASS hidden
+owner/events
+PASS compat_counter_events
+PASS compat_counter_owner---observers---checkpoint
+owner/permissions
+PASS compat_counter_owner---resume
+WARN owner/permissions.log Minecraft Services read timeouts: 1
+PASS owner
+aliases/aliases
+PASS compat_fake_org_wire
+PASS compat_org_selectors
+PASS compat_fake_relogin
+possession/reentry
+PASS compat_log_possession
+shadow/conflict
+PASS compat_fake_shadow
+PASS bots
+gca/menus
+PASS compat_gca_wire
+PASS gca
+suppression/portal
+PASS compat_suppression_wire
+PASS AMS and TIS portal cuts, six languages, silent and log-only modes
+suppression/wrappers
+[SuppressionTest] [SUPPRESSION] PASS wrapped packet and world tick, events once, watchdog, unrelated error, subsequent ticks
+WARN suppression/wrappers.log Minecraft Services read timeouts: 1
+PASS suppression
+servux/defaults
+PASS compat_servux_wire
+servux/disabled
+PASS compat_servux_wire-disabled
+servux/village
+PASS compat_servux_wire-village
+PASS requests and layer selection encoded by published client jars
+servux/published
+PASS compat_servux_wire-published
+PASS litematics v2 servux-fabric-26.3-leaves-26.3-DEV-3747f8b
+PASS entity_data v2 servux-fabric-26.3-leaves-26.3-DEV-3747f8b
+PASS hud_metadata v3 servux-fabric-26.3-leaves-26.3-DEV-3747f8b
+PASS structures v3 servux-fabric-26.3-leaves-26.3-DEV-3747f8b
+PASS MiniHUD village pieces 106
+PASS MiniHUD spawn, seed withheld, mob caps and TPS
+PASS Litematica remaining chunks, Chinese name, selected layer and completion
+PASS Litematica simple and bulk plus MiniHUD entity data, each with seven gold ingots
+PASS servux
+rules/roundtrip
+[CarpetRestart] [RESTART] PASS roundtrip new=27 existing=27 autoload=true minecart=OldMinecartBehavior
+PASS compat_rule_sweep-roundtrip
+rules/loaded
+[CarpetRestart] [RESTART] PASS loaded new=54 existing=54 autoload=false minecart=NewMinecartBehavior
+PASS compat_rule_sweep-loaded
+rules/restored
+[CarpetRestart] [RESTART] PASS restored new=27 existing=54 autoload=true minecart=OldMinecartBehavior
+PASS compat_rule_sweep-restored
+PASS rules
+clock/timing
+[CarpetClock] [CLOCK] PASS empty world entity sweep, pause, resume and fresh timeout
+[CarpetClock] [CLOCK] PASS current-tick tasks and opportunistic chunk work
+PASS clock
+gameplay/actions
+[CarpetActions] [ACTIONS] PASS farmland, plugin veto, breeding cooldown, juvenile age and void trading
+[CarpetActions] [ACTIONS] PASS creative and survival chest breaking, actual content drops
+[CarpetActions] [ACTIONS] PASS anvil cutoff, smithing upgrade and trim consumption in all three modes
+[CarpetActions] [ACTIONS] PASS observer pulse scheduling, sneak bypass, charge count and flint durability
+[ACTIONS] PASS knockback stick, curse isolation and unrestricted /enchant
+[ACTIONS] PASS deterministic tame roll, creative-only override and plugin veto
+[ACTIONS] PASS villager healing and shared cure discounts without sharing penalties
+[ACTIONS] PASS persistent and ordinary peaceful despawn, zombie villager conversion
+[ACTIONS] PASS horizontal beacon expansion, height and spectator exclusion
+[ACTIONS] PASS dry Riptide start, launch and actual motion
+[ACTIONS] PASS charged creeper player heads, profile, Paper veto and skull limit
+[ACTIONS] PASS phantom loot, full and worn elytra, no double drop
+[ACTIONS] PASS jeb_ sheep wool colors, quantities, exact name and rollback
+[ACTIONS] PASS angry piglin kill credit and timeout
+[ACTIONS] PASS dragon death sequence, head budget and actual item
+[ACTIONS] PASS dragon terrain damage and explosion veto
+[ACTIONS] PASS spike reconstruction, crystal-only and initial terrain generation
+[ACTIONS] PASS first and subsequent eggs, plugin cancellation, Paper override and repeated exit portal search
+[ACTIONS] PASS out-of-order chat feedback, other errors and connection retention
+[ACTIONS] PASS native explosion and chest event packet ranges, strict boundaries and zero radius
+[ACTIONS] PASS Wither spawn and End portal global sound packets, explosion and portal preserved
+[ACTIONS] PASS stationary path timeout, game ticks vs milliseconds and live clock changes
+[ACTIONS] PASS valid zombie in loaded non-entity-ticking chunk survives only under lazy-chunk retention
+[ACTIONS] PASS dimension-specific and global fakePeace filters with live monster spawn rounds
+[ACTIONS] PASS natural spawn packs and local/global mobcap charges across an overspawning toggle
+[ACTIONS] PASS vanilla phantom spawner, capped and available populations, alerts and plugin veto
+[ACTIONS] PASS in-memory crash metadata for report head, category, throwable and cause chain
+[ACTIONS] PASS both block position warning switches, mismatched dig abort and log restoration
+[ACTIONS] PASS named mob death records, Spigot switch, death messages and cleanLogs rollback
+[ACTIONS] PASS optimized TNT priority changes custom-calculator blast damage while retaining its veto
+[ACTIONS] PASS micro timing emits block replacements at the selected world timer or player action boundary
+[ACTIONS] PASS projectile visualization feedback, start and Hit spawn packets and disabled marker cleanup
+[ACTIONS] PASS rail skipping, guarded suppression (Leaves, AMS and yeet), barrier rearming, real shulker comparator CCE and redstone dust order
+[CarpetActions] [ACTIONS] PASS Scarpet store suggestions, disable and replacement with isolated cached trees
+[ACTIONS] PASS mounted boat climbs a full block only with climbingBoat
+[ACTIONS] PASS Silk Touch turtle eggs, actual drops and remaining clutches
+[ACTIONS] PASS boost and leash release across Leaves, AMS and strongLeash
+[ACTIONS] PASS End exit destination and portal sound/ticket callback selection
+[CarpetActions] [ACTIONS] PASS portal creation permissions, plugin cancellation and existing portal reuse
+[ACTIONS] PASS chunkTickSpeed 0/1/3/1 moisture events 0/5/15/5
+[ACTIONS] PASS tileTickLimit 1/2/default drained six scheduled lamps in 6/3/1 active ticks
+[ACTIONS] PASS long-range sensor before unload, inactive while unloaded and restored on reload
+[ACTIONS] PASS all interactions
+PASS compat_rule_status
+PASS compat_rule_commands
+PASS compat_rule_sessions
+PASS confirmed player stop and clean shutdown
+WARN gameplay/actions.log Minecraft Services read timeouts: 1
+PASS gameplay
+string/water
+[StringFarmTest] [STRING] PASS twin waterlogged trapdoors, shears, natural ticks, off/Leaves/AMS, drops N/S/W/E [22, 4, 22, 4]
+PASS string
+legacy-bot/save
+WARN legacy-bot/save.log Minecraft Services read timeouts: 1
+PASS legacy bot save
+legacy-bot/verify
+PASS legacy bot verify
+mail/save
+PASS mail draft save
+mail/verify
+PASS mail draft verify
+mail/recheck
+PASS mail draft recheck
+inventory/inventorySave
+PASS mail draft inventorySave
+inventory/inventoryVerify
+PASS mail draft inventoryVerify
+inventory/inventoryRecheck
+PASS mail draft inventoryRecheck
+item-shadows/shadowSave
+PASS mail draft shadowSave
+item-shadows/shadowVerify
+PASS mail draft shadowVerify
+item-shadows/shadowRecheck
+PASS mail draft shadowRecheck
+item-shadows/shadowConflict
+PASS mail draft shadowConflict
+menu-drops/dropSave
+PASS mail draft dropSave
+menu-drops/dropVerify
+PASS mail draft dropVerify
+menu-drops/dropRecheck
+PASS mail draft dropRecheck
+menu-backup/dropBackupSave
+PASS mail draft dropBackupSave
+menu-backup/dropBackupVerify
+PASS mail draft dropBackupVerify
+PASS storage
+clip/cold
+PASS empty world, all 487 independent defaults, clean shutdown
+clip/enabled
+PASS batch2wire-CarpetGuest-protocol
+PASS start.sh initial defaults and opt-in restart, Scarpet, fake player and guest protocol
+clip/release
+PASS batch2wire-CarpetGuest-protocol
+PASS matching Leavesclip, installed server, settings, Scarpet, fake player and guest protocol
+PASS clip
+
+Summary
+-------
+14/14 test groups, 44 server starts in the suite
+Minecraft Services read timeouts in the suite    4
+PASS all    exit code 0    all test servers stopped
