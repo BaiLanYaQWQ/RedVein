@@ -33,6 +33,13 @@ public interface LitematicaBlockStatePalette {
 
         for (int i = 0; i < size; ++i) {
             CompoundTag tag = tagList.getCompound(i).orElseThrow();
+            // Existing .litematic files can still contain the pre-26.3 block-state field names.
+            if (!tag.contains("id") && tag.contains("Name")) {
+                CompoundTag stateTag = new CompoundTag();
+                stateTag.putString("id", tag.getString("Name").orElseThrow());
+                tag.getCompound("Properties").ifPresent(properties -> stateTag.put("properties", properties));
+                tag = stateTag;
+            }
             BlockState state = NbtUtils.readBlockState(lookup, tag);
 
             if (i > 0 || state != LitematicaBlockStateContainer.AIR_BLOCK_STATE) {

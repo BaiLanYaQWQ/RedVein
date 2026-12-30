@@ -170,9 +170,9 @@ public final class LeavesConfigComments {
         put("settings.protocol.servux.hud-logger-protocol", "是否开启 Servux 的服务器记录器数据协议支持。");
         put("settings.protocol.servux.hud-enabled-loggers", "指定启用哪些记录器 'TPS' 记录服务器TPS和MSPT 'MOB_CAPS' 记录服务器生物上限和当前数量");
         put("settings.protocol.servux.hud-update-interval", "指定 Servux 记录器同步频率（单位：游戏刻）。");
-        put("settings.protocol.servux.hud-metadata-protocol-share-seed", "是否在发送世界元数据时包含世界种子。");
-        put("settings.protocol.servux.litematics.enable", "是否开启 Servux 的投影协议支持。");
-        put("settings.protocol.servux.litematics.max-nbt-size", "投影文件体积上限（单位：字节）。");
+        put("settings.protocol.servux.hud-metadata-protocol-share-seed", "是否通过 Servux 分享世界种子。新配置默认关闭。");
+        put("settings.protocol.servux.litematics.enable", "启用 Servux 投影粘贴。需要创造模式和 leaves.protocol.litematics 权限，默认仅 OP。客户端需开启 entityDataSync 和 pasteUsingServux。");
+        put("settings.protocol.servux.litematics.max-nbt-size", "Servux 粘贴解压后的 NBT 读取预算（字节），默认 2097152。");
         put("settings.protocol.bbor-protocol", "是否开启 BBOR 协议支持。");
         put("settings.protocol.jade-protocol", "是否开启 Jade 协议支持。");
         put("settings.protocol.alternative-block-placement", "指定精确放置协议类型。 'NONE' 关闭精确放置协议。");

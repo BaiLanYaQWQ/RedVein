@@ -14,15 +14,15 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.leavesmc.leaves.LeavesConfig;
 import org.leavesmc.leaves.protocol.core.LeavesCustomPayload;
@@ -30,6 +30,7 @@ import org.leavesmc.leaves.protocol.core.LeavesProtocol;
 import org.leavesmc.leaves.protocol.core.ProtocolHandler;
 import org.leavesmc.leaves.protocol.core.ProtocolUtils;
 import org.leavesmc.leaves.protocol.servux.PacketSplitter;
+import org.leavesmc.leaves.protocol.servux.ServuxDataByteBuf;
 import org.leavesmc.leaves.protocol.servux.ServuxProtocol;
 import org.leavesmc.leaves.protocol.servux.litematics.placement.SchematicPlacement;
 import org.leavesmc.leaves.protocol.servux.litematics.utils.NbtUtils;
@@ -39,14 +40,17 @@ import org.leavesmc.leaves.util.TagUtil;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 
 @LeavesProtocol.Register(namespace = "servux")
 public class ServuxLitematicsProtocol implements LeavesProtocol {
 
-    public static final int PROTOCOL_VERSION = 1;
+    public static final int PROTOCOL_VERSION = 2;
+    private static final int LEGACY_VERSION = 1;
+    private static final Map<ServerGamePacketListenerImpl, Integer> versions = new WeakHashMap<>();
 
     private static final CompoundTag metadata = new CompoundTag();
     private static final Map<UUID, Long> playerSession = new HashMap<>();
@@ -66,14 +70,16 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
     public static void sendMetaData(ServerPlayer player) {
         ServuxLitematicaPayload send = new ServuxLitematicaPayload(ServuxLitematicaPayloadType.PACKET_S2C_METADATA);
         send.nbt.merge(metadata);
+        send.nbt.putInt("version", versions.getOrDefault(player.connection, PROTOCOL_VERSION));
         encodeServerData(player, send);
     }
 
     public static void encodeServerData(ServerPlayer player, @NotNull ServuxLitematicaPayload packet) {
+        packet.version = versions.getOrDefault(player.connection, PROTOCOL_VERSION);
         if (packet.packetType.equals(ServuxLitematicaPayloadType.PACKET_S2C_NBT_RESPONSE_START)) {
             FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
-            buffer.writeVarInt(packet.getTransactionId());
-            buffer.writeNbt(packet.getCompound());
+            if (packet.version == LEGACY_VERSION) buffer.writeVarInt(packet.getTransactionId());
+            packet.writeData(buffer);
             PacketSplitter.send(ServuxLitematicsProtocol::sendWithSplitter, buffer, player);
         } else {
             ProtocolUtils.sendPayloadPacket(player, packet);
@@ -83,11 +89,15 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
     private static void sendWithSplitter(ServerPlayer player, FriendlyByteBuf buf) {
         ServuxLitematicaPayload payload = new ServuxLitematicaPayload(ServuxLitematicaPayloadType.PACKET_S2C_NBT_RESPONSE_DATA);
         payload.buffer = buf;
-        payload.nbt = new CompoundTag();
         encodeServerData(player, payload);
     }
 
     @ProtocolHandler.PlayerLeave
+    public static void onPlayerLeave(ServerPlayer player) {
+        versions.remove(player.connection);
+        discardUpload(player);
+    }
+
     public static void discardUpload(ServerPlayer player) {
         synchronized (playerSession) {
             Long key = playerSession.remove(player.getUUID());
@@ -101,7 +111,10 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
                 UUID id = player.getUUID();
                 long key = playerSession.computeIfAbsent(id, ignored -> ThreadLocalRandom.current().nextLong());
                 try {
-                    FriendlyByteBuf complete = PacketSplitter.receive(key, fragment);
+                    long limit = Math.min(LeavesConfig.protocol.servux.litematics.maxNbtSize, PacketSplitter.DEFAULT_MAX_RECEIVE_SIZE_S2C);
+                    // Allow some overhead for gzip and the first frame, without preallocating the full limit.
+                    int wireLimit = (int) Math.min(PacketSplitter.DEFAULT_MAX_RECEIVE_SIZE_S2C, limit + 65536L);
+                    FriendlyByteBuf complete = PacketSplitter.receive(key, fragment, wireLimit);
                     if (complete != null) playerSession.remove(id, key);
                     return complete;
                 } catch (RuntimeException exception) {
@@ -116,34 +129,66 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
 
     @ProtocolHandler.PlayerJoin
     public static void onPlayerJoin(ServerPlayer player) {
-        sendMetaData(player);
+        if (hasPermission(player)) {
+            versions.put(player.connection, PROTOCOL_VERSION);
+            sendMetaData(player);
+        }
     }
 
     @ProtocolHandler.PayloadReceiver(payload = ServuxLitematicaPayload.class)
     public static void onPacketReceive(ServerPlayer player, ServuxLitematicaPayload payload) {
-        if (!hasPermission(player)) {
+        MinecraftServer.getServer().execute(() -> {
+            if (player.hasDisconnected() || player.connection.player != player || player.isRemoved()) return;
+            if (!LeavesConfig.protocol.servux.litematics.enable || !hasPermission(player)) {
+                onPlayerLeave(player);
+                return;
+            }
+            try {
+                handlePacket(player, payload);
+            } catch (RuntimeException ex) {
+                discardUpload(player);
+                ServuxProtocol.LOGGER.warn("Invalid Servux litematics request from {}: {}", player.getScoreboardName(), ex.toString());
+                player.getBukkitEntity().sendActionBar(Component.text("Invalid Litematica data", NamedTextColor.RED));
+            }
+        });
+    }
+
+    private static void handlePacket(ServerPlayer player, ServuxLitematicaPayload payload) {
+        if (payload.packetType == ServuxLitematicaPayloadType.PACKET_C2S_METADATA_REQUEST) {
+            int version = Math.min(PROTOCOL_VERSION, payload.nbt.getIntOr("version", LEGACY_VERSION));
+            if (version < LEGACY_VERSION) return;
+            if (version != versions.getOrDefault(player.connection, 0)) discardUpload(player);
+            versions.put(player.connection, version);
+            sendMetaData(player);
             return;
         }
 
+        Integer version = versions.get(player.connection);
+        if (version == null) return;
         switch (payload.packetType) {
-            case PACKET_C2S_METADATA_REQUEST -> sendMetaData(player);
-
+            case PACKET_C2S_UNREGISTER_REPLY -> onPlayerLeave(player);
             case PACKET_C2S_BLOCK_ENTITY_REQUEST -> onBlockEntityRequest(player, payload.getPos());
-
             case PACKET_C2S_ENTITY_REQUEST -> onEntityRequest(player, payload.getEntityId());
-
             case PACKET_C2S_BULK_ENTITY_NBT_REQUEST -> onBulkEntityRequest(player, payload.getChunkPos(), payload.getCompound());
-
             case PACKET_C2S_NBT_RESPONSE_DATA -> {
-                ServuxProtocol.LOGGER.debug("nbt response data");
+                if (!player.isCreative()) {
+                    discardUpload(player);
+                    player.getBukkitEntity().sendActionBar(Component.text("Creative Mode is required for the Litematic paste operation", NamedTextColor.RED));
+                    return;
+                }
                 FriendlyByteBuf fullPacket = readUpload(player, payload.getBuffer());
                 if (fullPacket == null) return;
                 try {
-                    fullPacket.readVarInt();
-                    Tag tag = FriendlyByteBuf.readNbt(fullPacket, new NbtAccounter(LeavesConfig.protocol.servux.litematics.maxNbtSize, 512));
-                    if (!(tag instanceof CompoundTag compound)) {
-                        ServuxProtocol.LOGGER.error("cannot read nbt tag from packet");
-                        return;
+                    long limit = LeavesConfig.protocol.servux.litematics.maxNbtSize;
+                    Tag tag;
+                    if (version == LEGACY_VERSION) {
+                        fullPacket.readVarInt(); // v1 transaction ID
+                        tag = FriendlyByteBuf.readNbt(fullPacket, new NbtAccounter(limit, 512));
+                    } else {
+                        tag = ServuxDataByteBuf.read(fullPacket, limit);
+                    }
+                    if (!(tag instanceof CompoundTag compound) || fullPacket.isReadable()) {
+                        throw new IllegalArgumentException("Invalid Litematica upload");
                     }
                     handleClientPasteRequest(player, compound);
                 } finally {
@@ -154,105 +199,84 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
     }
 
     public static void onBlockEntityRequest(ServerPlayer player, BlockPos pos) {
-        if (!hasPermission(player)) {
-            return;
-        }
-        MinecraftServer.getServer().scheduleOnMain(() -> {
-            BlockEntity be = player.level().getBlockEntity(pos);
-            CompoundTag tag = be != null ? be.saveWithFullMetadata(MinecraftServer.getServer().registryAccess()) : new CompoundTag();
-            ServuxLitematicaPayload payload = new ServuxLitematicaPayload(ServuxLitematicaPayloadType.PACKET_S2C_BLOCK_NBT_RESPONSE_SIMPLE);
-            payload.pos = pos;
-            payload.nbt = tag;
-            encodeServerData(player, payload);
-        });
+        if (!hasPermission(player) || !player.level().hasChunkAt(pos)) return;
+        BlockEntity be = player.level().getBlockEntity(pos);
+        ServuxLitematicaPayload payload = new ServuxLitematicaPayload(ServuxLitematicaPayloadType.PACKET_S2C_BLOCK_NBT_RESPONSE_SIMPLE);
+        payload.pos = pos;
+        if (be != null) payload.nbt = be.saveWithFullMetadata(player.registryAccess());
+        encodeServerData(player, payload);
     }
 
     public static void onEntityRequest(ServerPlayer player, int entityId) {
-        if (!hasPermission(player)) {
-            return;
-        }
-        MinecraftServer.getServer().scheduleOnMain(() -> {
-            Entity entity = player.level().getEntity(entityId);
-            if (entity == null) {
-                return;
-            }
-            CompoundTag tag = new CompoundTag();
-            ServuxLitematicaPayload payload = new ServuxLitematicaPayload(ServuxLitematicaPayloadType.PACKET_S2C_ENTITY_NBT_RESPONSE_SIMPLE);
-            payload.entityId = entityId;
-            if (entity instanceof net.minecraft.world.entity.player.Player) {
-                Identifier loc = EntityType.getKey(entity.getType());
-                tag = TagUtil.saveEntity(entity);
-                tag.putString("id", loc.toString());
-                payload.nbt = tag;
-                encodeServerData(player, payload);
-            } else if (TagUtil.saveEntityAsPassenger(entity, tag)) {
-                payload.nbt = tag;
-                encodeServerData(player, payload);
-            }
-        });
+        if (!hasPermission(player)) return;
+        Entity entity = player.level().getEntity(entityId);
+        if (entity == null || entity instanceof Player) return;
+        ServuxLitematicaPayload payload = new ServuxLitematicaPayload(ServuxLitematicaPayloadType.PACKET_S2C_ENTITY_NBT_RESPONSE_SIMPLE);
+        payload.entityId = entityId;
+        if (TagUtil.saveEntityAsPassenger(entity, payload.nbt)) encodeServerData(player, payload);
     }
 
     public static void onBulkEntityRequest(ServerPlayer player, ChunkPos chunkPos, CompoundTag req) {
-        if (req == null || req.isEmpty()) {
+        if (!hasPermission(player) || req == null || req.isEmpty()) {
             return;
         }
 
-        MinecraftServer.getServer().scheduleOnMain(() -> {
-            ServerLevel world = player.level();
-            ChunkAccess chunk = world.getChunk(chunkPos.x(), chunkPos.z(), ChunkStatus.FULL, false);
+        ServerLevel world = player.level();
+        ChunkAccess chunk = world.getChunk(chunkPos.x(), chunkPos.z(), ChunkStatus.FULL, false);
 
-            if (chunk == null) {
-                return;
-            }
-            if (!req.contains("Task") || req.getStringOr("Task", "").equals("BulkEntityRequest")) {
-                ServuxProtocol.LOGGER.debug("litematic_data: Sending Bulk NBT Data for ChunkPos [{}] to player {}", chunkPos, player.getName().getString());
+        if (chunk == null) {
+            return;
+        }
+        if (!req.contains("Task") || req.getStringOr("Task", "").equals("BulkEntityRequest")) {
+            ServuxProtocol.LOGGER.debug("litematic_data: Sending Bulk NBT Data for ChunkPos [{}] to player {}", chunkPos, player.getName().getString());
 
-                long timeStart = System.currentTimeMillis();
-                ListTag tileList = new ListTag();
-                ListTag entityList = new ListTag();
-                int minY = req.getIntOr("minY", -64);
-                int maxY = req.getIntOr("maxY", 319);
-                BlockPos pos1 = new BlockPos(chunkPos.getMinBlockX(), minY, chunkPos.getMinBlockZ());
-                BlockPos pos2 = new BlockPos(chunkPos.getMaxBlockX(), maxY, chunkPos.getMaxBlockZ());
-                AABB bb = AABB.encapsulatingFullBlocks(pos1, pos2);
-                Set<BlockPos> teSet = chunk.getBlockEntitiesPos();
-                List<Entity> entities = world.getEntitiesOfClass(Entity.class, bb, e -> !(e instanceof Player));
-                for (BlockPos tePos : teSet) {
-                    if ((tePos.getX() < chunkPos.getMinBlockX() || tePos.getX() > chunkPos.getMaxBlockX()) ||
-                        (tePos.getZ() < chunkPos.getMinBlockZ() || tePos.getZ() > chunkPos.getMaxBlockZ()) ||
-                        (tePos.getY() < minY || tePos.getY() > maxY)) {
-                        continue;
-                    }
-
-                    BlockEntity be = world.getBlockEntity(tePos);
-                    CompoundTag beTag = TagUtil.saveTileWithId(be);
-                    tileList.add(beTag);
+            long timeStart = System.currentTimeMillis();
+            ListTag tileList = new ListTag();
+            ListTag entityList = new ListTag();
+            int minY = Math.max(world.getMinY(), req.getIntOr("minY", world.getMinY()));
+            int maxY = Math.min(world.getMaxY(), req.getIntOr("maxY", world.getMaxY()));
+            if (minY > maxY) return;
+            BlockPos pos1 = new BlockPos(chunkPos.getMinBlockX(), minY, chunkPos.getMinBlockZ());
+            BlockPos pos2 = new BlockPos(chunkPos.getMaxBlockX(), maxY, chunkPos.getMaxBlockZ());
+            AABB bb = AABB.encapsulatingFullBlocks(pos1, pos2);
+            Set<BlockPos> teSet = chunk.getBlockEntitiesPos();
+            List<Entity> entities = world.getEntitiesOfClass(Entity.class, bb, e -> !(e instanceof Player));
+            for (BlockPos tePos : teSet) {
+                if ((tePos.getX() < chunkPos.getMinBlockX() || tePos.getX() > chunkPos.getMaxBlockX()) ||
+                    (tePos.getZ() < chunkPos.getMinBlockZ() || tePos.getZ() > chunkPos.getMaxBlockZ()) ||
+                    (tePos.getY() < minY || tePos.getY() > maxY)) {
+                    continue;
                 }
 
-                for (Entity entity : entities) {
-                    CompoundTag entTag = new CompoundTag();
-
-                    if (TagUtil.saveEntity(entity, entTag)) {
-                        Vec3 posVec = new Vec3(entity.getX() - pos1.getX(), entity.getY() - pos1.getY(), entity.getZ() - pos1.getZ());
-                        NbtUtils.writeEntityPositionToTag(posVec, entTag);
-                        entTag.putInt("entityId", entity.getId());
-                        entityList.add(entTag);
-                    }
-                }
-
-                CompoundTag output = new CompoundTag();
-                output.putString("Task", "BulkEntityReply");
-                output.put("TileEntities", tileList);
-                output.put("Entities", entityList);
-                output.putInt("chunkX", chunkPos.x());
-                output.putInt("chunkZ", chunkPos.z());
-                ServuxProtocol.LOGGER.debug("process bulk entity used: {}ms", System.currentTimeMillis() - timeStart);
-
-                ServuxLitematicaPayload send = new ServuxLitematicaPayload(ServuxLitematicaPayloadType.PACKET_S2C_NBT_RESPONSE_START);
-                send.nbt.merge(output);
-                encodeServerData(player, send);
+                BlockEntity be = world.getBlockEntity(tePos);
+                if (be == null) continue;
+                CompoundTag beTag = TagUtil.saveTileWithId(be);
+                tileList.add(beTag);
             }
-        });
+
+            for (Entity entity : entities) {
+                CompoundTag entTag = new CompoundTag();
+
+                if (TagUtil.saveEntity(entity, entTag)) {
+                    Vec3 posVec = new Vec3(entity.getX() - pos1.getX(), entity.getY() - pos1.getY(), entity.getZ() - pos1.getZ());
+                    NbtUtils.writeEntityPositionToTag(posVec, entTag);
+                    entTag.putInt("entityId", entity.getId());
+                    entityList.add(entTag);
+                }
+            }
+
+            CompoundTag output = new CompoundTag();
+            output.putString("Task", "BulkEntityReply");
+            output.put("TileEntities", tileList);
+            output.put("Entities", entityList);
+            output.putInt("chunkX", chunkPos.x());
+            output.putInt("chunkZ", chunkPos.z());
+            ServuxProtocol.LOGGER.debug("process bulk entity used: {}ms", System.currentTimeMillis() - timeStart);
+
+            ServuxLitematicaPayload send = new ServuxLitematicaPayload(ServuxLitematicaPayloadType.PACKET_S2C_NBT_RESPONSE_START);
+            send.nbt.merge(output);
+            encodeServerData(player, send);
+        }
     }
 
     public static void handleClientPasteRequest(ServerPlayer player, @NotNull CompoundTag tags) {
@@ -271,19 +295,17 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
             long timeStart = System.currentTimeMillis();
             SchematicPlacement placement = SchematicPlacement.createFromNbt(tags);
             ReplaceBehavior replaceMode = ReplaceBehavior.fromStringStatic(tags.getStringOr("ReplaceMode", ReplaceBehavior.NONE.name()));
-            MinecraftServer.getServer().scheduleOnMain(() -> {
-                placement.pasteTo(serverLevel, replaceMode);
-                long timeElapsed = System.currentTimeMillis() - timeStart;
-                player.getBukkitEntity().sendActionBar(
-                    Component.text("Pasted ")
-                        .append(Component.text(placement.getName(), NamedTextColor.AQUA))
-                        .append(Component.text(" to world "))
-                        .append(Component.text(serverLevel.serverLevelData.getLevelName(), NamedTextColor.LIGHT_PURPLE))
-                        .append(Component.text(" in "))
-                        .append(Component.text(timeElapsed, NamedTextColor.GREEN))
-                        .append(Component.text("ms"))
-                );
-            });
+            placement.pasteTo(serverLevel, replaceMode);
+            long timeElapsed = System.currentTimeMillis() - timeStart;
+            player.getBukkitEntity().sendActionBar(
+                Component.text("Pasted ")
+                    .append(Component.text(placement.getName(), NamedTextColor.AQUA))
+                    .append(Component.text(" to world "))
+                    .append(Component.text(serverLevel.serverLevelData.getLevelName(), NamedTextColor.LIGHT_PURPLE))
+                    .append(Component.text(" in "))
+                    .append(Component.text(timeElapsed, NamedTextColor.GREEN))
+                    .append(Component.text("ms"))
+            );
         }
     }
 
@@ -300,12 +322,15 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
         PACKET_S2C_BLOCK_NBT_RESPONSE_SIMPLE(5),
         PACKET_S2C_ENTITY_NBT_RESPONSE_SIMPLE(6),
         PACKET_C2S_BULK_ENTITY_NBT_REQUEST(7),
+        PACKET_C2S_UNREGISTER_REPLY(8),
         // For Packet Splitter (Oversize Packets, S2C)
         PACKET_S2C_NBT_RESPONSE_START(10),
         PACKET_S2C_NBT_RESPONSE_DATA(11),
         // For Packet Splitter (Oversize Packets, C2S)
         PACKET_C2S_NBT_RESPONSE_START(12),
-        PACKET_C2S_NBT_RESPONSE_DATA(13);
+        PACKET_C2S_NBT_RESPONSE_DATA(13),
+        PACKET_C2S_TASK_REQUEST(14),
+        PACKET_C2S_TASK_CANCEL(17);
 
         public final int type;
 
@@ -334,26 +359,26 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
                 buf.writeVarInt(payload.packetType.type);
                 switch (payload.packetType) {
                     case PACKET_C2S_BLOCK_ENTITY_REQUEST -> {
-                        buf.writeVarInt(payload.transactionId);
+                        if (payload.version == LEGACY_VERSION) buf.writeVarInt(payload.transactionId);
                         buf.writeBlockPos(payload.pos);
                     }
                     case PACKET_C2S_ENTITY_REQUEST -> {
-                        buf.writeVarInt(payload.transactionId);
+                        if (payload.version == LEGACY_VERSION) buf.writeVarInt(payload.transactionId);
                         buf.writeVarInt(payload.entityId);
                     }
                     case PACKET_S2C_BLOCK_NBT_RESPONSE_SIMPLE -> {
                         buf.writeBlockPos(payload.pos);
-                        buf.writeNbt(payload.nbt);
+                        payload.writeData(buf);
                     }
                     case PACKET_S2C_ENTITY_NBT_RESPONSE_SIMPLE -> {
                         buf.writeVarInt(payload.entityId);
-                        buf.writeNbt(payload.nbt);
+                        payload.writeData(buf);
                     }
                     case PACKET_C2S_BULK_ENTITY_NBT_REQUEST -> {
                         buf.writeChunkPos(payload.chunkPos);
-                        buf.writeNbt(payload.nbt);
+                        payload.writeData(buf);
                     }
-                    case PACKET_S2C_NBT_RESPONSE_DATA, PACKET_C2S_NBT_RESPONSE_DATA -> buf.writeBytes(payload.buffer.readBytes(payload.buffer.readableBytes()));
+                    case PACKET_S2C_NBT_RESPONSE_DATA, PACKET_C2S_NBT_RESPONSE_DATA -> buf.writeBytes(payload.buffer, payload.buffer.readerIndex(), payload.buffer.readableBytes());
                     case PACKET_C2S_METADATA_REQUEST, PACKET_S2C_METADATA -> buf.writeNbt(payload.nbt);
                     default -> ServuxProtocol.LOGGER.error("ServuxLitematicaPacket#toPacket: Unknown packet type!");
                 }
@@ -366,33 +391,37 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
                 ServuxLitematicaPayload payload = new ServuxLitematicaPayload(type);
                 switch (type) {
                     case PACKET_C2S_BLOCK_ENTITY_REQUEST -> {
-                        buf.readVarInt();
-                        payload.pos = buf.readBlockPos().immutable();
+                        if (buf.readableBytes() > Long.BYTES) buf.readVarInt(); // v1 transaction ID
+                        payload.pos = buf.readBlockPos();
                     }
                     case PACKET_C2S_ENTITY_REQUEST -> {
-                        buf.readVarInt();
                         payload.entityId = buf.readVarInt();
-                    }
-                    case PACKET_S2C_BLOCK_NBT_RESPONSE_SIMPLE -> {
-                        payload.pos = buf.readBlockPos().immutable();
-                        payload.nbt = buf.readNbt();
-                    }
-                    case PACKET_S2C_ENTITY_NBT_RESPONSE_SIMPLE -> {
-                        payload.entityId = buf.readVarInt();
-                        payload.nbt = buf.readNbt();
+                        if (buf.isReadable()) payload.entityId = buf.readVarInt();
                     }
                     case PACKET_C2S_BULK_ENTITY_NBT_REQUEST -> {
                         payload.chunkPos = buf.readChunkPos();
-                        payload.nbt = buf.readNbt();
+                        payload.nbt = buf.getUnsignedByte(buf.readerIndex()) == Tag.TAG_COMPOUND
+                            ? buf.readNbt() : ServuxDataByteBuf.read(buf, 65536);
                     }
-                    case PACKET_C2S_NBT_RESPONSE_DATA, PACKET_S2C_NBT_RESPONSE_DATA -> payload.buffer = new FriendlyByteBuf(buf.readBytes(buf.readableBytes()));
-                    case PACKET_C2S_METADATA_REQUEST, PACKET_S2C_METADATA -> payload.nbt = buf.readNbt();
+                    case PACKET_C2S_NBT_RESPONSE_DATA -> {
+                        byte[] fragment = new byte[buf.readableBytes()];
+                        buf.readBytes(fragment);
+                        payload.buffer = new FriendlyByteBuf(Unpooled.wrappedBuffer(fragment));
+                    }
+                    case PACKET_C2S_METADATA_REQUEST -> {
+                        if (buf.isReadable()) {
+                            CompoundTag tag = buf.readNbt();
+                            if (tag != null) payload.nbt = tag;
+                        }
+                    }
+                    default -> buf.skipBytes(buf.readableBytes());
                 }
                 return payload;
             }
         );
 
-        public static final int PROTOCOL_VERSION = 1;
+        public static final int PROTOCOL_VERSION = ServuxLitematicsProtocol.PROTOCOL_VERSION;
+        private int version = PROTOCOL_VERSION;
         private final ServuxLitematicaPayloadType packetType;
         private final int transactionId;
         private int entityId;
@@ -410,8 +439,13 @@ public class ServuxLitematicsProtocol implements LeavesProtocol {
             this.nbt = new CompoundTag();
         }
 
+        private void writeData(FriendlyByteBuf buf) {
+            if (this.version == LEGACY_VERSION) buf.writeNbt(this.nbt);
+            else ServuxDataByteBuf.write(buf, this.nbt);
+        }
+
         public int getVersion() {
-            return PROTOCOL_VERSION;
+            return this.version;
         }
 
         public int getTransactionId() {

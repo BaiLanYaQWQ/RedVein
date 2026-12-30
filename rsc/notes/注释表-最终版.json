@@ -402,13 +402,13 @@
   "指定 Servux 记录器同步频率（单位：游戏刻）。"
  ],
  "settings.protocol.servux.hud-metadata-protocol-share-seed": [
-  "是否在发送世界元数据时包含世界种子。"
+  "是否通过 Servux 分享世界种子。新配置默认关闭。"
  ],
  "settings.protocol.servux.litematics.enable": [
-  "是否开启 Servux 的投影协议支持。"
+  "启用 Servux 投影粘贴。需要创造模式和 leaves.protocol.litematics 权限，默认仅 OP。客户端需开启 entityDataSync 和 pasteUsingServux。"
  ],
  "settings.protocol.servux.litematics.max-nbt-size": [
-  "投影文件体积上限（单位：字节）。"
+  "Servux 粘贴解压后的 NBT 读取预算（字节），默认 2097152。"
  ],
  "settings.protocol.bbor-protocol": [
   "是否开启 BBOR 协议支持。"

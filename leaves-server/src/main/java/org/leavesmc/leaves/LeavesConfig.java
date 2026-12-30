@@ -961,16 +961,16 @@ public final class LeavesConfig {
         public static class ServuxConfig {
             @TransferConfig("protocol.servux-protocol")
             @GlobalConfig("structure-protocol")
-            public boolean structureProtocol = false;
+            public boolean structureProtocol = true;
 
             @GlobalConfig("entity-protocol")
-            public boolean entityProtocol = false;
+            public boolean entityProtocol = true;
 
             @GlobalConfig("hud-metadata-protocol")
-            public boolean hudMetadataProtocol = false;
+            public boolean hudMetadataProtocol = true;
 
             @GlobalConfig("hud-logger-protocol")
-            public boolean hudLoggerProtocol = false;
+            public boolean hudLoggerProtocol = true;
 
             @GlobalConfig("hud-enabled-loggers")
             public List<DataLogger.Type> hudEnabledLoggers = List.of(DataLogger.Type.TPS, DataLogger.Type.MOB_CAPS);
@@ -979,7 +979,7 @@ public final class LeavesConfig {
             public int hudUpdateInterval = 1;
 
             @GlobalConfig("hud-metadata-protocol-share-seed")
-            public boolean hudMetadataShareSeed = true;
+            public boolean hudMetadataShareSeed = false;
 
             public LitematicsConfig litematics = new LitematicsConfig();
 
@@ -988,7 +988,7 @@ public final class LeavesConfig {
 
                 @TransferConfig("protocol.servux.litematics-protocol")
                 @GlobalConfig(value = "enable", validator = LitematicsProtocolValidator.class)
-                public boolean enable = false;
+                public boolean enable = true;
 
                 @GlobalConfig(value = "max-nbt-size", validator = MaxNbtSizeValidator.class)
                 public long maxNbtSize = 2097152;

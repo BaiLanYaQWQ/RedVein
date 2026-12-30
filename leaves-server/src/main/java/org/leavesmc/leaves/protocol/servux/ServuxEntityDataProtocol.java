@@ -3,18 +3,18 @@ package org.leavesmc.leaves.protocol.servux;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
-import net.minecraft.util.Util;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import org.bukkit.Bukkit;
 import org.leavesmc.leaves.LeavesConfig;
-import org.leavesmc.leaves.LeavesLogger;
-import org.leavesmc.leaves.plugin.MinecraftInternalPlugin;
 import org.leavesmc.leaves.protocol.core.LeavesCustomPayload;
 import org.leavesmc.leaves.protocol.core.LeavesProtocol;
 import org.leavesmc.leaves.protocol.core.ProtocolHandler;
@@ -23,50 +23,43 @@ import org.leavesmc.leaves.util.TagUtil;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
+import java.util.WeakHashMap;
 
 // Powered by Servux(https://github.com/sakura-ryoko/servux)
 
 @LeavesProtocol.Register(namespace = "servux")
 public class ServuxEntityDataProtocol implements LeavesProtocol {
 
-    public static final int PROTOCOL_VERSION = 1;
-
-    private static final Map<UUID, Long> readingSessionKeys = new HashMap<>();
-
-    @ProtocolHandler.PlayerJoin
-    public static void onPlayerJoin(ServerPlayer player) {
-        sendMetadata(player);
-    }
+    public static final int PROTOCOL_VERSION = 2;
+    private static final int LEGACY_VERSION = 1;
+    private static final Map<ServerGamePacketListenerImpl, Integer> versions = new WeakHashMap<>();
 
     @ProtocolHandler.PlayerLeave
     public static void onPlayerLeave(ServerPlayer player) {
-        readingSessionKeys.remove(player.getUUID());
+        versions.remove(player.connection);
     }
 
     @ProtocolHandler.PayloadReceiver(payload = EntityDataPayload.class)
     public static void onPacketReceive(ServerPlayer player, EntityDataPayload payload) {
+        MinecraftServer server = MinecraftServer.getServer();
+        if (!server.isSameThread()) {
+            server.execute(() -> onPacketReceive(player, payload));
+            return;
+        }
+        if (!LeavesConfig.protocol.servux.entityProtocol || player.hasDisconnected() || player.connection.player != player) return;
         switch (payload.packetType) {
-            case PACKET_C2S_METADATA_REQUEST -> sendMetadata(player);
-            case PACKET_C2S_BLOCK_ENTITY_REQUEST -> onBlockEntityRequest(player, payload.pos);
-            case PACKET_C2S_ENTITY_REQUEST -> onEntityRequest(player, payload.entityId);
-            case PACKET_C2S_NBT_RESPONSE_DATA -> {
-                UUID uuid = player.getUUID();
-                long readingSessionKey;
-
-                if (!readingSessionKeys.containsKey(uuid)) {
-                    readingSessionKey = RandomSource.create(Util.getMillis()).nextLong();
-                    readingSessionKeys.put(uuid, readingSessionKey);
-                } else {
-                    readingSessionKey = readingSessionKeys.get(uuid);
-                }
-
-                FriendlyByteBuf fullPacket = PacketSplitter.receive(readingSessionKey, payload.buffer);
-
-                if (fullPacket != null) {
-                    readingSessionKeys.remove(uuid);
-                    LeavesLogger.LOGGER.warn("ServuxEntityDataProtocol,PACKET_C2S_NBT_RESPONSE_DATA NOT Implemented!");
-                }
+            case PACKET_C2S_METADATA_REQUEST -> {
+                int version = payload.nbt.getIntOr("version", LEGACY_VERSION);
+                if (version < LEGACY_VERSION) return;
+                versions.put(player.connection, Math.min(version, PROTOCOL_VERSION));
+                sendMetadata(player);
+            }
+            case PACKET_C2S_UNREGISTER_REPLY -> onPlayerLeave(player);
+            case PACKET_C2S_BLOCK_ENTITY_REQUEST -> {
+                if (versions.containsKey(player.connection)) onBlockEntityRequest(player, payload.pos);
+            }
+            case PACKET_C2S_ENTITY_REQUEST -> {
+                if (versions.containsKey(player.connection)) onEntityRequest(player, payload.entityId);
             }
         }
     }
@@ -75,7 +68,7 @@ public class ServuxEntityDataProtocol implements LeavesProtocol {
         CompoundTag metadata = new CompoundTag();
         metadata.putString("name", "entity_data");
         metadata.putString("id", EntityDataPayload.CHANNEL.toString());
-        metadata.putInt("version", PROTOCOL_VERSION);
+        metadata.putInt("version", versions.getOrDefault(player.connection, PROTOCOL_VERSION));
         metadata.putString("servux", ServuxProtocol.SERVUX_STRING);
 
         EntityDataPayload payload = new EntityDataPayload(EntityDataPayloadType.PACKET_S2C_METADATA);
@@ -84,33 +77,30 @@ public class ServuxEntityDataProtocol implements LeavesProtocol {
     }
 
     public static void onBlockEntityRequest(ServerPlayer player, BlockPos pos) {
-        Bukkit.getGlobalRegionScheduler().run(MinecraftInternalPlugin.INSTANCE, (task) -> {
-            BlockEntity be = player.level().getBlockEntity(pos);
-            CompoundTag nbt = be != null ? be.saveWithFullMetadata(player.registryAccess()) : new CompoundTag();
-
-            EntityDataPayload payload = new EntityDataPayload(EntityDataPayloadType.PACKET_S2C_BLOCK_NBT_RESPONSE_SIMPLE);
-            payload.pos = pos.immutable();
-            payload.nbt.merge(nbt);
-            sendPacket(player, payload);
-        });
+        if (!player.level().hasChunkAt(pos) || !player.isWithinBlockInteractionRange(pos, 32)) return;
+        BlockEntity be = player.level().getBlockEntity(pos);
+        EntityDataPayload payload = new EntityDataPayload(EntityDataPayloadType.PACKET_S2C_BLOCK_NBT_RESPONSE_SIMPLE);
+        payload.pos = pos.immutable();
+        if (be != null) payload.nbt = be.saveWithFullMetadata(player.registryAccess());
+        sendPacket(player, payload);
     }
 
     public static void onEntityRequest(ServerPlayer player, int entityId) {
-        Bukkit.getGlobalRegionScheduler().run(MinecraftInternalPlugin.INSTANCE, (task) -> {
-            Entity entity = player.level().getEntity(entityId);
-            CompoundTag nbt = TagUtil.saveEntityWithoutId(entity);
-
-            EntityDataPayload payload = new EntityDataPayload(EntityDataPayloadType.PACKET_S2C_ENTITY_NBT_RESPONSE_SIMPLE);
-            payload.entityId = entityId;
-            payload.nbt.merge(nbt);
-            sendPacket(player, payload);
-        });
+        Entity entity = player.level().getEntity(entityId);
+        if (entity == null || !player.isWithinEntityInteractionRange(entity, 32)) return;
+        if (entity instanceof Player && entity != player && !player.getBukkitEntity().isOp()) return;
+        EntityDataPayload payload = new EntityDataPayload(EntityDataPayloadType.PACKET_S2C_ENTITY_NBT_RESPONSE_SIMPLE);
+        payload.entityId = entityId;
+        payload.nbt = TagUtil.saveEntityWithoutId(entity);
+        payload.nbt.putString("id", EntityType.getKey(entity.getType()).toString());
+        sendPacket(player, payload);
     }
 
     public static void sendPacket(ServerPlayer player, EntityDataPayload payload) {
+        payload.version = versions.getOrDefault(player.connection, PROTOCOL_VERSION);
         if (payload.packetType == EntityDataPayloadType.PACKET_S2C_NBT_RESPONSE_START) {
             FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
-            buffer.writeNbt(payload.nbt);
+            payload.writeData(buffer);
             PacketSplitter.send(ServuxEntityDataProtocol::sendWithSplitter, buffer, player);
         } else {
             ProtocolUtils.sendPayloadPacket(player, payload);
@@ -136,6 +126,7 @@ public class ServuxEntityDataProtocol implements LeavesProtocol {
         PACKET_C2S_ENTITY_REQUEST(4),
         PACKET_S2C_BLOCK_NBT_RESPONSE_SIMPLE(5),
         PACKET_S2C_ENTITY_NBT_RESPONSE_SIMPLE(6),
+        PACKET_C2S_UNREGISTER_REPLY(7),
         // For Packet Splitter (Oversize Packets, S2C)
         PACKET_S2C_NBT_RESPONSE_START(10),
         PACKET_S2C_NBT_RESPONSE_DATA(11),
@@ -170,22 +161,24 @@ public class ServuxEntityDataProtocol implements LeavesProtocol {
                 buf.writeVarInt(payload.packetType.type);
                 switch (payload.packetType) {
                     case PACKET_C2S_BLOCK_ENTITY_REQUEST -> {
-                        buf.writeVarInt(payload.transactionId);
+                        if (payload.version == LEGACY_VERSION) buf.writeVarInt(payload.transactionId);
                         buf.writeBlockPos(payload.pos);
                     }
                     case PACKET_C2S_ENTITY_REQUEST -> {
-                        buf.writeVarInt(payload.transactionId);
+                        if (payload.version == LEGACY_VERSION) buf.writeVarInt(payload.transactionId);
                         buf.writeVarInt(payload.entityId);
                     }
                     case PACKET_S2C_BLOCK_NBT_RESPONSE_SIMPLE -> {
                         buf.writeBlockPos(payload.pos);
-                        buf.writeNbt(payload.nbt);
+                        payload.writeData(buf);
                     }
                     case PACKET_S2C_ENTITY_NBT_RESPONSE_SIMPLE -> {
                         buf.writeVarInt(payload.entityId);
-                        buf.writeNbt(payload.nbt);
+                        payload.writeData(buf);
                     }
-                    case PACKET_S2C_NBT_RESPONSE_DATA, PACKET_C2S_NBT_RESPONSE_DATA -> buf.writeBytes(payload.buffer.copy());
+                    case PACKET_C2S_UNREGISTER_REPLY -> ServuxDataByteBuf.write(buf, payload.nbt);
+                    case PACKET_S2C_NBT_RESPONSE_DATA, PACKET_C2S_NBT_RESPONSE_DATA ->
+                        buf.writeBytes(payload.buffer, payload.buffer.readerIndex(), payload.buffer.readableBytes());
                     case PACKET_C2S_METADATA_REQUEST, PACKET_S2C_METADATA -> buf.writeNbt(payload.nbt);
                 }
             },
@@ -197,33 +190,29 @@ public class ServuxEntityDataProtocol implements LeavesProtocol {
                 EntityDataPayload payload = new EntityDataPayload(type);
                 switch (type) {
                     case PACKET_C2S_BLOCK_ENTITY_REQUEST -> {
-                        buf.readVarInt();
+                        // v1 includes a transaction id before the position or entity id.
+                        if (buf.readableBytes() > Long.BYTES) payload.transactionId = buf.readVarInt();
                         payload.pos = buf.readBlockPos().immutable();
                     }
                     case PACKET_C2S_ENTITY_REQUEST -> {
-                        buf.readVarInt();
                         payload.entityId = buf.readVarInt();
+                        if (buf.isReadable()) {
+                            payload.transactionId = payload.entityId;
+                            payload.entityId = buf.readVarInt();
+                        }
                     }
                     case PACKET_S2C_BLOCK_NBT_RESPONSE_SIMPLE -> {
                         payload.pos = buf.readBlockPos().immutable();
-                        CompoundTag nbt = buf.readNbt();
-                        if (nbt != null) {
-                            payload.nbt.merge(nbt);
-                        }
+                        payload.readData(buf);
                     }
                     case PACKET_S2C_ENTITY_NBT_RESPONSE_SIMPLE -> {
                         payload.entityId = buf.readVarInt();
-                        CompoundTag nbt = buf.readNbt();
-                        if (nbt != null) {
-                            payload.nbt.merge(nbt);
-                        }
+                        payload.readData(buf);
                     }
-                    case PACKET_S2C_NBT_RESPONSE_DATA, PACKET_C2S_NBT_RESPONSE_DATA -> {
-                        payload.buffer = new FriendlyByteBuf(buf.readBytes(buf.readableBytes()));
-                        payload.nbt = new CompoundTag();
-                    }
+                    case PACKET_C2S_UNREGISTER_REPLY, PACKET_C2S_NBT_RESPONSE_DATA -> buf.skipBytes(buf.readableBytes());
+                    case PACKET_S2C_NBT_RESPONSE_DATA -> payload.buffer = new FriendlyByteBuf(buf.readSlice(buf.readableBytes()));
                     case PACKET_C2S_METADATA_REQUEST, PACKET_S2C_METADATA -> {
-                        CompoundTag nbt = buf.readNbt();
+                        CompoundTag nbt = buf.isReadable() ? buf.readNbt() : null;
                         if (nbt != null) {
                             payload.nbt.merge(nbt);
                         }
@@ -234,7 +223,8 @@ public class ServuxEntityDataProtocol implements LeavesProtocol {
         );
 
         private final EntityDataPayloadType packetType;
-        private final int transactionId;
+        private int version = PROTOCOL_VERSION;
+        private int transactionId;
         private int entityId;
         private BlockPos pos;
         private CompoundTag nbt;
@@ -246,13 +236,22 @@ public class ServuxEntityDataProtocol implements LeavesProtocol {
             this.entityId = -1;
             this.pos = BlockPos.ZERO;
             this.nbt = new CompoundTag();
-            this.clearPacket();
         }
 
-        private void clearPacket() {
-            if (this.buffer != null) {
-                this.buffer.clear();
-                this.buffer = new FriendlyByteBuf(Unpooled.buffer());
+        private void writeData(FriendlyByteBuf buf) {
+            if (version == LEGACY_VERSION) {
+                buf.writeNbt(nbt);
+            } else {
+                ServuxDataByteBuf.write(buf, nbt);
+            }
+        }
+
+        private void readData(FriendlyByteBuf buf) {
+            if (buf.getUnsignedByte(buf.readerIndex()) == Tag.TAG_COMPOUND) {
+                version = LEGACY_VERSION;
+                nbt = buf.readNbt();
+            } else {
+                nbt = ServuxDataByteBuf.read(buf, 16L * 1024 * 1024);
             }
         }
     }

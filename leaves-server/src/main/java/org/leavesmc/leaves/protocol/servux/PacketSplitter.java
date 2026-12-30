@@ -68,7 +68,7 @@ public class PacketSplitter {
     }
 
     @Nullable
-    private static FriendlyByteBuf receive(long key, FriendlyByteBuf buf, int maxLength) {
+    public static FriendlyByteBuf receive(long key, FriendlyByteBuf buf, int maxLength) {
         ReadingSession session = READING_SESSIONS.computeIfAbsent(key, ReadingSession::new);
         try {
             return session.receive(buf, maxLength);
@@ -112,7 +112,7 @@ public class PacketSplitter {
                 if (expectedSize < 0 || expectedSize > maxLength) {
                     throw new IllegalArgumentException("Servux payload size " + expectedSize + " exceeds the limit");
                 }
-                received = new FriendlyByteBuf(Unpooled.buffer(expectedSize));
+                received = new FriendlyByteBuf(Unpooled.buffer(Math.min(expectedSize, MAX_TOTAL_PER_PACKET_C2S), expectedSize));
                 if (expectedSize == 0) {
                     if (data.isReadable()) {
                         throw new IllegalArgumentException("Servux empty payload contains trailing data");

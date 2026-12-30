@@ -275,13 +275,13 @@ settings:
       sync-tick-interval: 20
       # 指定 AppleSkin 同步频率（单位：游戏刻）。
     servux:
-      structure-protocol: false
+      structure-protocol: true
       # 是否开启 Servux 的结构探测协议支持。
-      entity-protocol: false
+      entity-protocol: true
       # 是否开启 Servux 的生物数据协议支持。
-      hud-metadata-protocol: false
+      hud-metadata-protocol: true
       # 是否开启 Servux 的世界元数据协议支持。
-      hud-logger-protocol: false
+      hud-logger-protocol: true
       # 是否开启 Servux 的服务器记录器数据协议支持。
       hud-enabled-loggers:
       - TPS
@@ -289,13 +289,13 @@ settings:
       # 指定启用哪些记录器 'TPS' 记录服务器TPS和MSPT 'MOB_CAPS' 记录服务器生物上限和当前数量
       hud-update-interval: 1
       # 指定 Servux 记录器同步频率（单位：游戏刻）。
-      hud-metadata-protocol-share-seed: true
-      # 是否在发送世界元数据时包含世界种子。
+      hud-metadata-protocol-share-seed: false
+      # 是否通过 Servux 分享世界种子。新配置默认关闭。
       litematics:
-        enable: false
-        # 是否开启 Servux 的投影协议支持。
+        enable: true
+        # 启用 Servux 投影粘贴。需要创造模式和 leaves.protocol.litematics 权限，默认仅 OP。客户端需开启 entityDataSync 和 pasteUsingServux。
         max-nbt-size: 2097152
-        # 投影文件体积上限（单位：字节）。
+        # Servux 粘贴解压后的 NBT 读取预算（字节），默认 2097152。
     bbor-protocol: false
     # 是否开启 BBOR 协议支持。
     jade-protocol: false
